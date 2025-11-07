@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<!-- اللغة والاتجاه سيتغيران ديناميكياً -->
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- العنوان سيتغير ديناميكياً -->
+    <title>تمارين الرياضيات التفاعلية</title>
+    <!-- تحميل Tailwind CSS للتصميم -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* استخدام خط Cairo للغة العربية و Inter كاحتياطي */
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: #f3f4f6; /* bg-gray-100 */
+        }
+        
+        /* إخفاء الأسهم في حقول الأرقام لظهور أنظف */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* تنسيقات التبويبات */
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* تنسيقات حقول الإدخال عند التصحيح */
+        .question-input {
+            transition: all 0.3s ease;
+            border: 2px solid #d1d5db; /* border-gray-300 */
+        }
+        .question-input.correct {
+            border-color: #10b981; /* border-green-500 */
+            background-color: #ecfdf5; /* bg-green-50 */
+            color: #059669; /* text-green-700 */
+        }
+        .question-input.incorrect {
+            border-color: #ef4444; /* border-red-500 */
+            background-color: #fef2f2; /* bg-red-50 */
+            color: #dc2626; /* text-red-700 */
+        }
+        
+        /* إخفاء وإظهار الحل */
+        .solution-span {
+            display: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .solution-span.visible {
+            display: inline;
+        }
+        .solution-span.correct-solution {
+            color: #10b981; /* green-500 */
+        }
+        .solution-span.incorrect-solution {
+            color: #ef4444; /* red-500 */
+        }
+
+        /* إخفاء الأقسام غير النشطة */
+        .quiz-section {
+            display: none;
+        }
+        .quiz-section.active {
+            display: block;
+        }
+
+        /* تنسيق مبدل اللغة */
+        #lang-switcher-container {
+            position: absolute;
+            top: 1rem;
+            /* سيتم تحديد الاتجاه (left/right) بالجافاسكريبت */
+        }
+        /* تعديل الهيدر لإفساح المجال لمبدل اللغة */
+        header {
+            position: relative;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden">
+        <!-- الهيدر والتبويبات -->
+        <header class="p-6 md:p-8 bg-gradient-to-r from-indigo-600 to-blue-500 text-white">
+            
+            <!-- حاوية مبدل اللغة -->
+            <div id="lang-switcher-container" class="md:left-8 left-4">
+                <select id="lang-switcher" class="bg-white/30 text-white p-2 rounded-md font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-white">
+                    <option value="ar" class="text-black">العربية</option>
+                    <option value="en" class="text-black">English</option>
+                    <option value="it" class="text-black">Italiano</option>
+                    <option value="es" class="text-black">Español</option>
+                </select>
+            </div>
+
+            <h1 class="text-2xl md:text-4xl font-bold text-center mb-6" data-lang-key="header">مركز تمارين الرياضيات التفاعلية</h1>
+            <nav class="flex flex-wrap justify-center gap-2 md:gap-4" id="tabs-container">
+                <button class="tab-btn active py-2 px-4 rounded-full font-semibold bg-white text-indigo-600 shadow-sm" onclick="switchSection('addNegative')" data-lang-key="tabAddNegative">جمع الأعداد السالبة</button>
+                <button class="tab-btn py-2 px-4 rounded-full font-semibold bg-white/20 text-white hover:bg-white/30" onclick="switchSection('subtractNegative')" data-lang-key="tabSubtractNegative">طرح الأعداد السالبة</button>
+                <button class="tab-btn py-2 px-4 rounded-full font-semibold bg-white/20 text-white hover:bg-white/30" onclick="switchSection('multiply')" data-lang-key="tabMultiply">ضرب مطول</button>
+                <button class="tab-btn py-2 px-4 rounded-full font-semibold bg-white/20 text-white hover:bg-white/30" onclick="switchSection('divide')" data-lang-key="tabDivide">قسمة مطولة</button>
+            </nav>
+        </header>
+
+        <!-- حاوية الأسئلة -->
+        <main class="p-6 md:p-8">
+            <!-- قسم جمع الأعداد السالبة -->
+            <section id="addNegative-section" class="quiz-section active">
+                <h2 id="h-addNegative" class="text-2xl font-semibold text-gray-800 mb-4">التمرين 1: جمع الأعداد السالبة (50 سؤال)</h2>
+                <div id="addNegative-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- سيتم ملء الأسئلة هنا عبر جافاسكريبت -->
+                </div>
+            </section>
+
+            <!-- قسم طرح الأعداد السالبة -->
+            <section id="subtractNegative-section" class="quiz-section">
+                <h2 id="h-subtractNegative" class="text-2xl font-semibold text-gray-800 mb-4">التمرين 2: طرح الأعداد السالبة (50 سؤال)</h2>
+                <div id="subtractNegative-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- سيتم ملء الأسئلة هنا عبر جافاسكريبت -->
+                </div>
+            </section>
+
+            <!-- قسم الضرب المطول -->
+            <section id="multiply-section" class="quiz-section">
+                <h2 id="h-multiply" class="text-2xl font-semibold text-gray-800 mb-4">التمرين 3: الضرب المطول (50 سؤال)</h2>
+                <div id="multiply-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- سيتم ملء الأسئلة هنا عبر جافاسكريبت -->
+                </div>
+            </section>
+
+            <!-- قسم القسمة المطولة -->
+            <section id="divide-section" class="quiz-section">
+                <h2 id="h-divide" class="text-2xl font-semibold text-gray-800 mb-4">التمرين 4: القسمة المطولة (50 سؤال)</h2>
+                <p id="p-divideNote" class="text-sm text-gray-600 mb-4">ملاحظة: جميع مسائل القسمة هنا ناتجها عدد صحيح بدون باقٍ.</p>
+                <div id="divide-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- سيتم ملء الأسئلة هنا عبر جافاسكريبت -->
+                </div>
+            </section>
+
+            <!-- أزرار التحكم والنتيجة -->
+            <footer class="mt-8 pt-6 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex gap-4">
+                    <button id="check-answers-btn" class="py-3 px-6 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition-all" data-lang-key="checkButton">
+                        تصحيح الإجابات
+                    </button>
+                    <button id="reset-quiz-btn" class="py-3 px-6 bg-gray-600 text-white font-semibold rounded-lg shadow-md hover:bg-gray-700 transition-all" data-lang-key="resetButton">
+                        تمارين جديدة
+                    </button>
+                </div>
+                <div id="result-container" class="text-xl font-bold text-gray-800 h-8">
+                    <!-- ستظهر النتيجة هنا -->
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script defer>
+        const NUM_QUESTIONS = 50;
+        let currentSection = 'addNegative'; // القسم النشط حالياً
+        let currentLang = 'ar'; // اللغة النشطة حالياً
+        
+        const questions = {
+            addNegative: [],
+            subtractNegative: [],
+            multiply: [],
+            divide: []
+        };
+
+        // --- كائن الترجمة ---
+        const translations = {
+            ar: {
+                title: "تمارين الرياضيات التفاعلية",
+                header: "مركز تمارين الرياضيات التفاعلية",
+                tabAddNegative: "جمع الأعداد السالبة",
+                tabSubtractNegative: "طرح الأعداد السالبة",
+                tabMultiply: "ضرب مطول",
+                tabDivide: "قسمة مطولة",
+                sectionTitleAdd: "التمرين 1: جمع الأعداد السالبة",
+                sectionTitleSub: "التمرين 2: طرح الأعداد السالبة",
+                sectionTitleMul: "التمرين 3: الضرب المطول",
+                sectionTitleDiv: "التمرين 4: القسمة المطولة",
+                divideNote: "ملاحظة: جميع مسائل القسمة هنا ناتجها عدد صحيح بدون باقٍ.",
+                checkButton: "تصحيح الإجابات",
+                resetButton: "تمارين جديدة",
+                resultText: "النتيجة:",
+                solutionText: "الحل:",
+                questionCount: "سؤال" // e.g. "50 سؤال"
+            },
+            en: {
+                title: "Interactive Math Practice",
+                header: "Interactive Math Practice Center",
+                tabAddNegative: "Negative Addition",
+                tabSubtractNegative: "Negative Subtraction",
+                tabMultiply: "Long Multiplication",
+                tabDivide: "Long Division",
+                sectionTitleAdd: "Exercise 1: Negative Addition",
+                sectionTitleSub: "Exercise 2: Negative Subtraction",
+                sectionTitleMul: "Exercise 3: Long Multiplication",
+                sectionTitleDiv: "Exercise 4: Long Division",
+                divideNote: "Note: All division problems here result in a whole number (no remainder).",
+                checkButton: "Check Answers",
+                resetButton: "New Exercises",
+                resultText: "Result:",
+                solutionText: "Solution:",
+                questionCount: "Questions" // e.g. "50 Questions"
+            },
+            it: {
+                title: "Esercizi di Matematica Interattivi",
+                header: "Centro Esercizi di Matematica Interattivi",
+                tabAddNegative: "Addizione Negativi",
+                tabSubtractNegative: "Sottrazione Negativi",
+                tabMultiply: "Moltiplicazione Lunga",
+                tabDivide: "Divisione Lunga",
+                sectionTitleAdd: "Esercizio 1: Addizione Negativi",
+                sectionTitleSub: "Esercizio 2: Sottrazione Negativi",
+                sectionTitleMul: "Esercizio 3: Moltiplicazione Lunga",
+                sectionTitleDiv: "Esercizio 4: Divisione Lunga",
+                divideNote: "Nota: Tutti i problemi di divisione qui risultano in un numero intero (senza resto).",
+                checkButton: "Controlla Risposte",
+                resetButton: "Nuovi Esercizi",
+                resultText: "Risultato:",
+                solutionText: "Soluzione:",
+                questionCount: "Domande" // e.g. "50 Domande"
+            },
+            es: {
+                title: "Práctica de Matemáticas Interactiva",
+                header: "Centro de Práctica de Matemáticas Interactivo",
+                tabAddNegative: "Suma de Negativos",
+                tabSubtractNegative: "Resta de Negativos",
+                tabMultiply: "Multiplicación Larga",
+                tabDivide: "División Larga",
+                sectionTitleAdd: "Ejercicio 1: Suma de Negativos",
+                sectionTitleSub: "Ejercicio 2: Resta de Negativos",
+                sectionTitleMul: "Ejercicio 3: Multiplicación Larga",
+                sectionTitleDiv: "Ejercicio 4: División Larga",
+                divideNote: "Nota: Todos los problemas de división aquí dan como resultado un número entero (sin resto).",
+                checkButton: "Comprobar Respuestas",
+                resetButton: "Nuevos Ejercicios",
+                resultText: "Resultado:",
+                solutionText: "Solución:",
+                questionCount: "Preguntas" // e.g. "50 Preguntas"
+            }
+        };
+
+        // --- وظيفة تغيير اللغة ---
+        /**
+         * تحديث واجهة المستخدم بناءً على اللغة المحددة
+         * @param {string} lang - كود اللغة (ar, en, it, es)
+         */
+        function setLanguage(lang) {
+            currentLang = lang;
+            const langStrings = translations[currentLang];
+
+            // 1. تحديث اتجاه ولغة الصفحة
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+            // 2. تحديث عنوان الصفحة
+            document.title = langStrings.title;
+
+            // 3. تحديث كل العناصر النصية البسيطة
+            document.querySelectorAll('[data-lang-key]').forEach(el => {
+                const key = el.dataset.langKey;
+                if (langStrings[key]) {
+                    el.textContent = langStrings[key];
+                }
+            });
+
+            // 4. تحديث العناوين المركبة (العنوان + عدد الأسئلة)
+            const qCount = `(${NUM_QUESTIONS} ${langStrings.questionCount})`;
+            document.getElementById('h-addNegative').textContent = `${langStrings.sectionTitleAdd} ${qCount}`;
+            document.getElementById('h-subtractNegative').textContent = `${langStrings.sectionTitleSub} ${qCount}`;
+            document.getElementById('h-multiply').textContent = `${langStrings.sectionTitleMul} ${qCount}`;
+            document.getElementById('h-divide').textContent = `${langStrings.sectionTitleDiv} ${qCount}`;
+            document.getElementById('p-divideNote').textContent = langStrings.divideNote;
+
+            // 5. تحديث نصوص "الحل" داخل الأسئلة المولدة
+            document.querySelectorAll('.solution-span').forEach(span => {
+                // استخلاص الإجابة من النص القديم أو من مصدر بيانات
+                const idParts = span.id.split('-'); // e.g., ["solution", "q", "add", "0"]
+                if (idParts.length < 4) return;
+                
+                let sectionKey = idParts[2];
+                let index = idParts[3];
+                let section;
+
+                if (sectionKey === 'add') section = 'addNegative';
+                else if (sectionKey === 'sub') section = 'subtractNegative';
+                else if (sectionKey === 'mul') section = 'multiply';
+                else if (sectionKey === 'div') section = 'divide';
+                
+                if (section && questions[section][index]) {
+                    const answer = questions[section][index].answer;
+                    span.textContent = `${langStrings.solutionText} ${answer}`;
+                }
+            });
+
+            // 6. مسح نص النتيجة لأنه يحتاج للترجمة عند الفحص
+            document.getElementById('result-container').textContent = '';
+
+            // 7. تحديث موقع مبدل اللغة بناءً على الاتجاه
+            const switcher = document.getElementById('lang-switcher-container');
+            if (lang === 'ar') {
+                switcher.classList.remove('md:right-8', 'right-4');
+                switcher.classList.add('md:left-8', 'left-4');
+            } else {
+                switcher.classList.remove('md:left-8', 'left-4');
+                switcher.classList.add('md:right-8', 'right-4');
+            }
+        }
+
+
+        // --- وظائف مساعدة ---
+        function getRandomInt(min, max) {
+            min = Math.ceil(min);
+            max = Math.floor(max);
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // --- وظائف توليد الأسئلة ---
+        function generateAddNegative() {
+            questions.addNegative = [];
+            for (let i = 0; i < NUM_QUESTIONS; i++) {
+                let n1 = getRandomInt(-250, 250); 
+                let n2 = getRandomInt(-250, 250);
+                if (n1 > 0 && n2 > 0) {
+                    n1 = -n1;
+                }
+                const questionText = `${n1} + (${n2})`;
+                const answer = n1 + n2;
+                questions.addNegative.push({
+                    id: `q-add-${i}`,
+                    question: questionText,
+                    answer: answer
+                });
+            }
+        }
+
+        function generateSubtractNegative() {
+            questions.subtractNegative = [];
+            for (let i = 0; i < NUM_QUESTIONS; i++) {
+                const n1 = getRandomInt(-250, 250);
+                const n2 = getRandomInt(-250, 250);
+                const questionText = `${n1} - (${n2})`;
+                const answer = n1 - n2;
+                questions.subtractNegative.push({
+                    id: `q-sub-${i}`,
+                    question: questionText,
+                    answer: answer
+                });
+            }
+        }
+
+        function generateMultiply() {
+            questions.multiply = [];
+            for (let i = 0; i < NUM_QUESTIONS; i++) {
+                const n1 = getRandomInt(100, 999);
+                const n2 = getRandomInt(10, 99);
+                const questionText = `${n1} × ${n2}`;
+                const answer = n1 * n2;
+                questions.multiply.push({
+                    id: `q-mul-${i}`,
+                    question: questionText,
+                    answer: answer
+                });
+            }
+        }
+
+        function generateDivide() {
+            questions.divide = [];
+            for (let i = 0; i < NUM_QUESTIONS; i++) {
+                const quotient = getRandomInt(10, 999);
+                const divisor = getRandomInt(11, 99); 
+                const dividend = quotient * divisor;
+                const questionText = `${dividend} ÷ ${divisor}`;
+                questions.divide.push({
+                    id: `q-div-${i}`,
+                    question: questionText,
+                    answer: quotient
+                });
+            }
+        }
+
+        // --- وظائف عرض الأسئلة على الصفحة ---
+        /**
+         * إنشاء كود HTML للسؤال
+         * @param {object} q - كائن السؤال
+         * @param {number} index - رقم السؤال (للعرض 1, 2, 3...)
+         * @returns {string} - كود HTML
+         */
+        function createQuestionHTML(q, index) {
+            // استخدام اللغة الحالية لإنشاء نص الحل
+            const solutionText = translations[currentLang].solutionText;
+            return `
+                <div class="question-item p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200">
+                    <label for="${q.id}" class="text-base md:text-lg font-semibold text-gray-700 block mb-2">
+                        ${index + 1}. ${q.question} =
+                    </label>
+                    <input type="number" id="${q.id}" data-answer="${q.answer}"
+                           class="question-input w-full p-2 rounded-md border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    <span id="solution-${q.id}" class="solution-span mt-2">
+                        ${solutionText} ${q.answer}
+                    </span>
+                </div>
+            `;
+        }
+
+        function renderQuestions(sectionName) {
+            const container = document.getElementById(`${sectionName}-container`);
+            if (!container) return;
+            
+            container.innerHTML = ''; // إفراغ الحاوية
+            let htmlContent = '';
+            questions[sectionName].forEach((q, index) => {
+                htmlContent += createQuestionHTML(q, index);
+            });
+            container.innerHTML = htmlContent;
+        }
+        
+        function initializeQuiz() {
+            generateAddNegative();
+            generateSubtractNegative();
+            generateMultiply();
+            generateDivide();
+            
+            renderQuestions('addNegative');
+            renderQuestions('subtractNegative');
+            renderQuestions('multiply');
+            renderQuestions('divide');
+            
+            switchSection('addNegative'); // عرض القسم الأول
+        }
+
+        // --- وظائف التفاعل والأحداث ---
+        function switchSection(sectionName) {
+            currentSection = sectionName;
+
+            // إخفاء جميع الأقسام
+            document.querySelectorAll('.quiz-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // إظهار القسم المطلوب
+            document.getElementById(`${sectionName}-section`).classList.add('active');
+
+            // تحديث تنسيق التبويبات
+            document.querySelectorAll('#tabs-container .tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-white', 'text-indigo-600', 'shadow-sm');
+                btn.classList.add('bg-white/20', 'text-white', 'hover:bg-white/30');
+            });
+            // تنشيط التبويب الحالي
+            const activeButton = document.querySelector(`#tabs-container .tab-btn[onclick="switchSection('${sectionName}')"]`);
+            activeButton.classList.add('active', 'bg-white', 'text-indigo-600', 'shadow-sm');
+            activeButton.classList.remove('bg-white/20', 'text-white', 'hover:bg-white/30');
+
+            // مسح النتيجة عند التبديل
+            document.getElementById('result-container').textContent = '';
+            clearAllFeedback();
+        }
+
+        function checkAnswers() {
+            let correctCount = 0;
+            const currentQuestions = questions[currentSection];
+            
+            currentQuestions.forEach(q => {
+                const input = document.getElementById(q.id);
+                const solutionSpan = document.getElementById(`solution-${q.id}`);
+                const userAnswer = input.value;
+                const correctAnswer = q.answer;
+
+                input.classList.remove('correct', 'incorrect');
+                solutionSpan.classList.remove('visible', 'correct-solution', 'incorrect-solution');
+                
+                if (userAnswer === '') {
+                    input.classList.add('incorrect');
+                    solutionSpan.classList.add('visible', 'incorrect-solution');
+                    return; 
+                }
+
+                if (parseInt(userAnswer, 10) === correctAnswer) {
+                    input.classList.add('correct');
+                    solutionSpan.classList.add('visible', 'correct-solution');
+                    correctCount++;
+                } else {
+                    input.classList.add('incorrect');
+                    solutionSpan.classList.add('visible', 'incorrect-solution');
+                }
+            });
+
+            // عرض النتيجة باللغة الحالية
+            const resultContainer = document.getElementById('result-container');
+            const resultText = translations[currentLang].resultText;
+            resultContainer.textContent = `${resultText} ${correctCount} / ${NUM_QUESTIONS}`;
+            
+            if (correctCount === NUM_QUESTIONS) {
+                resultContainer.style.color = '#10b981'; // أخضر
+            } else if (correctCount > NUM_QUESTIONS / 2) {
+                resultContainer.style.color = '#f59e0b'; // برتقالي
+            } else {
+                resultContainer.style.color = '#ef4444'; // أحمر
+            }
+        }
+
+        function resetQuiz() {
+            const previouslyActiveSection = currentSection;
+            
+            // مسح النتيجة
+            document.getElementById('result-container').textContent = '';
+            
+            // إعادة توليد وعرض الأسئلة
+            initializeQuiz();
+            
+            // العودة للقسم الذي كان عليه المستخدم
+            if (previouslyActiveSection !== 'addNegative') {
+                switchSection(previouslyActiveSection);
+            }
+            
+            // إعادة تطبيق اللغة على العناصر المولدة حديثاً
+            setLanguage(currentLang);
+        }
+        
+        function clearAllFeedback() {
+            document.querySelectorAll('.question-input').forEach(input => {
+                input.classList.remove('correct', 'incorrect');
+            });
+            document.querySelectorAll('.solution-span').forEach(span => {
+                span.classList.remove('visible', 'correct-solution', 'incorrect-solution');
+            });
+        }
+
+        // --- ربط الأحداث عند تحميل الصفحة ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // ربط مبدل اللغة
+            document.getElementById('lang-switcher').addEventListener('change', function() {
+                setLanguage(this.value);
+            });
+
+            // جهز الأسئلة
+            initializeQuiz(); 
+            
+            // تطبيق اللغة الافتراضية
+            setLanguage(currentLang); 
+
+            // ربط أزرار التحكم
+            document.getElementById('check-answers-btn').addEventListener('click', checkAnswers);
+            document.getElementById('reset-quiz-btn').addEventListener('click', resetQuiz);
+        });
+
+    </script>
+</body>
+</html>

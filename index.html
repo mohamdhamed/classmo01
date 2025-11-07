@@ -1,0 +1,938 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موقع الفصل الدراسي - Classe MO01</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>📚</text></svg>">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=6.0">
+</head>
+<body class="bg-gray-100">
+
+    <!-- طبقة خلفية داكنة للموبايل -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden md:hidden"></div>
+
+    <div class="relative min-h-screen md:flex">
+        <!-- الشريط الجانبي (Sidebar) -->
+        <!-- 
+            تعديلات الاستجابة:
+            - fixed inset-y-0 right-0 z-30: تثبيت القائمة على الموبايل
+            - w-64: عرض القائمة
+            - transform translate-x-full: إخفاء القائمة افتراضيًا خارج الشاشة يمينًا
+            - md:translate-x-0: إظهار القائمة في مكانها الطبيعي على الشاشات المتوسطة وما فوق
+            - md:static md:z-auto: إعادة القائمة إلى الوضع الطبيعي على الديسكتوب
+            - transition-transform ...: إضافة حركة عند الفتح والإغلاق
+        -->
+        <nav id="sidebar" class="fixed inset-y-0 right-0 z-30 w-64 bg-white shadow-lg rounded-l-2xl overflow-y-auto transform translate-x-full md:translate-x-0 md:static md:z-auto transition-transform duration-300 ease-in-out">
+            <div class="p-6">
+                <!-- زر إغلاق القائمة (للموبايل فقط) -->
+                <div class="flex justify-between items-center md:hidden mb-4">
+                    <h2 id="nav-title" class="text-2xl font-bold text-indigo-700">MO01</h2>
+                    <button id="sidebar-close-button" class="p-1 text-gray-600 hover:text-gray-900">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                
+                <!-- عنوان القائمة (لديسكتوب فقط) -->
+                <h2 id="nav-title-desktop" class="hidden md:block text-2xl font-bold text-indigo-700 mb-4">MO01</h2>
+
+                <!-- إضافة: قائمة اختيار اللغة -->
+                <div class="mb-6">
+                    <label for="lang-switcher" class="block text-sm font-medium text-gray-700 mb-1" id="lang-label">اختر اللغة:</label>
+                    <select id="lang-switcher" class="w-full p-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                        <option value="ar">العربية (Arabic)</option>
+                        <option value="it" selected>Italiano (Italian)</option>
+                        <option value="en">English</option>
+                        <option value="es">Español (Spanish)</option>
+                    </select>
+                </div>
+
+                <ul class="space-y-3">
+                    <!-- ... (نفس روابط القائمة السابقة) ... -->
+                    <!-- رابط الجدول (الافتراضي) -->
+                    <li>
+                        <a href="#" class="sidebar-link active flex items-center p-3 rounded-lg text-gray-700 font-medium" data-page="schedule">
+                            <svg class="w-6 h-6 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span id="nav-schedule">الجدول والمواعيد</span>
+                        </a>
+                    </li>
+                    
+                    <!-- روابط المواد الدراسية -->
+                    <li class="pt-4">
+                        <span id="nav-subjects" class="text-xs font-semibold text-gray-500 uppercase px-3">المواد الدراسية</span>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-link flex items-center p-3 rounded-lg text-gray-700 font-medium" data-page="italiano">
+                            <span id="nav-italiano">إيطالي</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-link flex items-center p-3 rounded-lg text-gray-700 font-medium" data-page="math">
+                            <span id="nav-math">رياضة</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-link flex items-center p-3 rounded-lg text-gray-700 font-medium" data-page="science">
+                            <span id="nav-science">علوم</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-link flex items-center p-3 rounded-lg text-gray-700 font-medium" data-page="geography">
+                            <span id="nav-geography">جغرافيا</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-link flex items-center p-3 rounded-lg text-gray-700 font-medium" data-page="english">
+                            <span id="nav-english">إنجليزي</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-link flex items-center p-3 rounded-lg text-gray-700 font-medium" data-page="tech">
+                            <span id="nav-tech">تكنولوجيا</span>
+                        </a>
+                    </li>
+
+                    <!-- روابط أخرى -->
+                    <li class="pt-4">
+                        <span id="nav-other" class="text-xs font-semibold text-gray-500 uppercase px-3">أقسام أخرى</span>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-link flex items-center p-3 rounded-lg text-gray-700 font-medium" data-page="files">
+                            <svg class="w-6 h-6 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                            <span id="nav-files">📁 مكتبة الملفات</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-link flex items-center p-3 rounded-lg text-gray-700 font-medium" data-page="sources">
+                            <svg class="w-6 h-6 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span id="nav-sources">مصادر (Sources)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-link flex items-center p-3 rounded-lg text-gray-700 font-medium" data-page="archive">
+                            <svg class="w-6 h-6 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                            <span id="nav-archive">أرشيف</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- منطقة المحتوى الرئيسية -->
+        <main class="flex-1 overflow-y-auto">
+            
+            <!-- شريط علوي للموبايل -->
+            <header class="md:hidden bg-white shadow-sm p-4 flex justify-between items-center sticky top-0 z-10">
+                <h1 id="mobile-page-title" class="text-lg font-bold text-gray-800"></h1>
+                <button id="mobile-menu-button" class="p-2 text-gray-600 hover:text-gray-900">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </header>
+            
+            <!-- حاوية المحتوى (مع padding) -->
+            <div class="p-4 md:p-8">
+                
+                <!-- صفحة الجدول والمواعيد (الافتراضية) -->
+                <div id="page-schedule" class="page-content active">
+                    
+                    <!-- Announcements Section (في الصفحة الرئيسية فقط) -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                            <span id="announcements-section-title">📢 الإعلانات</span>
+                        </h2>
+                        <div id="announcements-section" class="max-h-96 overflow-y-auto pr-2 custom-scrollbar">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Latest Articles Section (في الصفحة الرئيسية فقط) -->
+                    <div id="latest-articles-section" class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-indigo-600" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/><path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z"/></svg>
+                            <span id="latest-articles-section-title">📚 آخر المقالات</span>
+                        </h2>
+                        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <h1 id="page-schedule-title" class="text-3xl font-bold text-gray-800 mb-6">الجدول والمواعيد الهامة
+                        <span class="text-lg font-normal text-gray-500">(MO01PP12 - Aula 203)</span>
+                    </h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        
+                        <h2 id="page-schedule-subtitle" class="text-2xl font-semibold mb-4">جدول الحصص</h2>
+                        
+                        <!-- الجدول الزمني الجديد -->
+                        <div class="overflow-x-auto">
+                            <table id="schedule-table" class="w-full min-w-max text-center border border-collapse border-gray-300">
+                                <thead>
+                                    <tr class="bg-gray-100">
+                                        <th id="page-schedule-th-time" class="p-3 border border-gray-300">التوقيت</th>
+                                        <th id="page-schedule-th-mon" class="p-3 border border-gray-300" data-day="monday">الاثنين</th>
+                                        <th id="page-schedule-th-tue" class="p-3 border border-gray-300" data-day="tuesday">الثلاثاء</th>
+                                        <th id="page-schedule-th-wed" class="p-3 border border-gray-300" data-day="wednesday">الأربعاء</th>
+                                        <th id="page-schedule-th-thu" class="p-3 border border-gray-300" data-day="thursday">الخميس</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="p-3 border border-gray-300 font-medium">15:30 - 16:30</td>
+                                        <td class="p-3 border border-gray-300" data-day="monday">ITALIANO (Canzi)</td>
+                                        <td class="p-3 border border-gray-300" data-day="tuesday">STORIA (Migliore)</td>
+                                        <td class="p-3 border border-gray-300" data-day="wednesday">MATEMATICA (Gagliardi)</td>
+                                        <td class="p-3 border border-gray-300" data-day="thursday">MATEMATICA (Gagliardi)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 border border-gray-300 font-medium">16:30 - 17:30</td>
+                                        <td class="p-3 border border-gray-300" data-day="monday">ITALIANO (Canzi)</td>
+                                        <td class="p-3 border border-gray-300" data-day="tuesday">TECNOLOGIA (Gagliardi)</td>
+                                        <td class="p-3 border border-gray-300" data-day="wednesday">SCIENZE (Menabue)</td>
+                                        <td class="p-3 border border-gray-300" data-day="thursday">INGLESE (Marabese)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 border border-gray-300 font-medium">17:30 - 18:30</td>
+                                        <td class="p-3 border border-gray-300" data-day="monday">INGLESE (Marabese)</td>
+                                        <td class="p-3 border border-gray-300" data-day="tuesday">ITALIANO L2 (Ianni)</td>
+                                        <td class="p-3 border border-gray-300" data-day="wednesday">GEOGRAFIA (Migliore)</td>
+                                        <td class="p-3 border border-gray-300" data-day="thursday">ITALIANO L2 (Ianni)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- قائمة المدرسين -->
+                        <h2 id="page-schedule-contacts-title" class="text-2xl font-semibold mt-8 mb-4">جهات اتصال المعلمين</h2>
+                        <ul class="list-none space-y-4 text-gray-700">
+                            <li>
+                                <strong class="font-medium text-gray-900">ITALIANO:</strong> Canzi Giovanna
+                                <br><a href="mailto:giovanna.canzi@cpia.edu.it" class="text-indigo-600 hover:underline">giovanna.canzi@cpia.edu.it</a>
+                            </li>
+                            <li>
+                                <strong class="font-medium text-gray-900">STORIA / GEOGRAFIA:</strong> Migliore Francesca
+                                <br><a href="mailto:francesca.migliore@cpia.edu.it" class="text-indigo-600 hover:underline">francesca.migliore@cpia.edu.it</a>
+                            </li>
+                            <li>
+                                <strong class="font-medium text-gray-900">INGLESE:</strong> Marabese Simona
+                                <br><a href="mailto:simona.marabese@cpia.edu.it" class="text-indigo-600 hover:underline">simona.marabese@cpia.edu.it</a>
+                            </li>
+                            <li>
+                                <strong class="font-medium text-gray-900">SCIENZE:</strong> Menabue Francesca Sara
+                                <br><a href="mailto:francesca.sara@menabue.it" class="text-indigo-600 hover:underline">francesca.sara@menabue.it</a>
+                            </li>
+                            <li>
+                                <strong class="font-medium text-gray-900">MATEMATICA / TECNOLOGIA:</strong> Gagliardi Mario
+                                <br><a href="mailto:mario.gagliardi@cpia.edu.it" class="text-indigo-600 hover:underline">mario.gagliardi@cpia.edu.it</a>
+                            </li>
+                            <li>
+                                <strong class="font-medium text-gray-900">ITALIANO L2:</strong> Ianni Alessandra
+                                <br><a href="mailto:alessandra.ianni@cpia.edu.it" class="text-indigo-600 hover:underline">alessandra.ianni@cpia.edu.it</a>
+                            </li>
+                             <li>
+                                <strong class="font-medium text-gray-900">SEGRETERIA:</strong>
+                                <br><a href="mailto:ctp.monza@cpia.edu.it" class="text-indigo-600 hover:underline">ctp.monza@cpia.edu.it</a>
+                                <br><a href="mailto:mbmm0cc00l@istruzione.it" class="text-indigo-600 hover:underline">mbmm0cc00l@istruzione.it</a>
+                            </li>
+                        </ul>
+    
+                    </div>
+                </div>
+    
+                <!-- صفحة الإيطالي -->
+                <div id="page-italiano" class="page-content">
+                    <h1 id="page-italiano-title" class="text-3xl font-bold text-gray-800 mb-6">مادة الإيطالي</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                        <p id="page-italiano-desc" class="text-gray-700">هنا سيتم وضع محتوى مادة الإيطالي (ملخصات، واجبات، روابط مفيدة)...</p>
+                    </div>
+                    
+                    <!-- Articles Section -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-purple-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+                            <span id="italiano-articles-title">مقالات الإيطالي</span>
+                        </h2>
+                        <div id="italiano-articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- صفحة الرياضة -->
+                <div id="page-math" class="page-content">
+                    <h1 id="page-math-title" class="text-3xl font-bold text-gray-800 mb-6">مادة الرياضة</h1>
+                    
+                    <!-- رابط التمارين التفاعلية -->
+                    <div class="mb-6">
+                        <a href="math-exercises.html" target="_blank" class="inline-flex items-center gap-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                            <div class="text-right">
+                                <div id="math-exercises-link-title" class="text-xl">🎯 تمارين رياضيات تفاعلية</div>
+                                <div id="math-exercises-link-desc" class="text-sm opacity-90">50 سؤال في كل موضوع - جمع، طرح، ضرب، قسمة</div>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <!-- Grid of Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <!-- Card 1: الأرقام الأساسية والترتيبية -->
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-4">
+                                <h2 id="math-topic1-title" class="text-2xl font-bold text-white">الموضوع 1: الأرقام الأساسية والأرقام الترتيبية</h2>
+                            </div>
+                            <div class="p-6">
+                                <!-- أ) الأرقام الأساسية -->
+                                <div class="mb-6">
+                                    <h3 id="math-cardinali-title" class="text-xl font-semibold mb-3 text-indigo-700 flex items-center">
+                                        <span class="bg-indigo-100 text-indigo-700 rounded-full w-8 h-8 flex items-center justify-center mr-2 text-sm">أ</span>
+                                        الأرقام الأساسية (Cardinali)
+                                    </h3>
+                                    <ul class="space-y-2 text-gray-700 mr-6">
+                                        <li class="flex items-start">
+                                            <span class="text-indigo-500 mr-2">•</span>
+                                            <span id="math-cardinali-func">الوظيفة: تشير إلى كمية أو تُستخدم للعد.</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-indigo-500 mr-2">•</span>
+                                            <span id="math-cardinali-q">تجيب على: "كم؟"</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-indigo-500 mr-2">•</span>
+                                            <span><span class="font-semibold" id="math-examples">أمثلة:</span> 1 (Uno), 2 (Due), 3 (Tre), 10 (Dieci)</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-indigo-500 mr-2">•</span>
+                                            <span><span class="font-semibold" id="math-example-sentence">جملة مثال:</span> "Ho tre penne." <span id="math-cardinali-ex-trans">(لدي ثلاثة أقلام).</span></span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                
+                                <!-- ب) الأرقام الترتيبية -->
+                                <div>
+                                    <h3 id="math-ordinali-title" class="text-xl font-semibold mb-3 text-purple-700 flex items-center">
+                                        <span class="bg-purple-100 text-purple-700 rounded-full w-8 h-8 flex items-center justify-center mr-2 text-sm">ب</span>
+                                        الأرقام الترتيبية (Ordinali)
+                                    </h3>
+                                    <ul class="space-y-2 text-gray-700 mr-6">
+                                        <li class="flex items-start">
+                                            <span class="text-purple-500 mr-2">•</span>
+                                            <span id="math-ordinali-func">الوظيفة: تشير إلى موقع أو ترتيب في تسلسل (مثل ترتيب أو قائمة).</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-purple-500 mr-2">•</span>
+                                            <span id="math-ordinali-q">تجيب على: "ما هو الموقع؟"</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-purple-500 mr-2">•</span>
+                                            <span><span class="font-semibold" id="math-examples-ord">أمثلة:</span> 1° (Primo), 2° (Secondo), 3° (Terzo), 10° (Decimo)</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-purple-500 mr-2">•</span>
+                                            <span><span class="font-semibold" id="math-example-sentence-ord">جملة مثال:</span> "Abito al secondo piano." <span id="math-ordinali-ex-trans">(أسكن في الطابق الثاني).</span></span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card: تمارين تفاعلية للموضوع 1 -->
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                            <div class="bg-gradient-to-r from-green-600 to-teal-600 p-4">
+                                <h2 class="text-2xl font-bold text-white flex items-center">
+                                    <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+                                    <span id="math-topic1-exercises-title">تمارين تفاعلية: الأرقام</span>
+                                </h2>
+                            </div>
+                            <div class="p-6">
+                                <p class="text-gray-600 mb-4" id="math-topic1-ex-desc">اختبر معلوماتك عن الأرقام الأساسية والترتيبية:</p>
+                                
+                                <!-- سؤال 1 -->
+                                <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+                                    <p class="font-medium mb-2" id="math-q1-topic1">1. ما هو الرقم الترتيبي لـ "3"؟</p>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center cursor-pointer hover:bg-gray-100 p-2 rounded">
+                                            <input type="radio" name="q1-t1" value="a" class="mr-2">
+                                            <span>Tre</span>
+                                        </label>
+                                        <label class="flex items-center cursor-pointer hover:bg-gray-100 p-2 rounded">
+                                            <input type="radio" name="q1-t1" value="b" class="mr-2">
+                                            <span>Terzo ✓</span>
+                                        </label>
+                                        <label class="flex items-center cursor-pointer hover:bg-gray-100 p-2 rounded">
+                                            <input type="radio" name="q1-t1" value="c" class="mr-2">
+                                            <span>Terza</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- سؤال 2 -->
+                                <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+                                    <p class="font-medium mb-2" id="math-q2-topic1">2. "Primo" هو:</p>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center cursor-pointer hover:bg-gray-100 p-2 rounded">
+                                            <input type="radio" name="q2-t1" value="a" class="mr-2">
+                                            <span id="math-q2-t1-opt-a">رقم أساسي</span>
+                                        </label>
+                                        <label class="flex items-center cursor-pointer hover:bg-gray-100 p-2 rounded">
+                                            <input type="radio" name="q2-t1" value="b" class="mr-2">
+                                            <span id="math-q2-t1-opt-b">رقم ترتيبي (الأول) ✓</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <button class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors" id="check-topic1-btn">
+                                    <span id="check-answers">تحقق من الإجابات</span>
+                                </button>
+                                <div id="topic1-result" class="mt-4 hidden p-4 rounded-lg"></div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Roman Numerals Content -->
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                            <div class="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6">
+                                <div class="flex items-center gap-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                                    </svg>
+                                    <h2 id="math-topic2-title" class="text-2xl font-bold">الموضوع 2: الأرقام الرومانية</h2>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <p id="math-romani-intro" class="text-gray-700 mb-6">الأرقام الرومانية هي نظام ترقيم قديم يستخدم حروف الأبجدية.</p>
+                                
+                                <!-- Basic Symbols Table -->
+                                <div class="mb-6">
+                                    <h3 id="math-romani-symbols-title" class="text-lg font-semibold mb-3 text-purple-600 flex items-center gap-2">
+                                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">الرموز الأساسية</span>
+                                    </h3>
+                                    <div class="overflow-x-auto">
+                                        <table class="min-w-full border border-gray-200 rounded-lg overflow-hidden">
+                                            <thead class="bg-purple-50">
+                                                <tr>
+                                                    <th id="math-symbols-th-symbol" class="p-3 border text-purple-800 font-semibold">الرمز</th>
+                                                    <th id="math-symbols-th-value" class="p-3 border text-purple-800 font-semibold">القيمة</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="bg-white">
+                                                <tr class="hover:bg-purple-50 transition-colors"><td class="p-3 border font-mono text-center text-lg">I</td><td class="p-3 border text-center">1</td></tr>
+                                                <tr class="hover:bg-purple-50 transition-colors"><td class="p-3 border font-mono text-center text-lg">V</td><td class="p-3 border text-center">5</td></tr>
+                                                <tr class="hover:bg-purple-50 transition-colors"><td class="p-3 border font-mono text-center text-lg">X</td><td class="p-3 border text-center">10</td></tr>
+                                                <tr class="hover:bg-purple-50 transition-colors"><td class="p-3 border font-mono text-center text-lg">L</td><td class="p-3 border text-center">50</td></tr>
+                                                <tr class="hover:bg-purple-50 transition-colors"><td class="p-3 border font-mono text-center text-lg">C</td><td class="p-3 border text-center">100</td></tr>
+                                                <tr class="hover:bg-purple-50 transition-colors"><td class="p-3 border font-mono text-center text-lg">D</td><td class="p-3 border text-center">500</td></tr>
+                                                <tr class="hover:bg-purple-50 transition-colors"><td class="p-3 border font-mono text-center text-lg">M</td><td class="p-3 border text-center">1000</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Rules Section -->
+                                <h3 id="math-romani-rules-title" class="text-lg font-semibold mb-4 text-purple-600">القواعد الأساسية:</h3>
+                                
+                                <!-- Rule 1: Additive System -->
+                                <div class="mb-6 bg-pink-50 rounded-lg p-4 border-l-4 border-pink-500">
+                                    <h4 id="math-romani-rule1-title" class="text-md font-semibold mb-2 text-pink-700">1. النظام الجمعي</h4>
+                                    <p id="math-romani-rule1-desc" class="text-gray-700 mb-3">القاعدة: إذا تبع حرف (رقم) أصغر حرفًا أكبر، يتم جمع قيمهما.</p>
+                                    <table class="min-w-full border border-pink-200 rounded overflow-hidden">
+                                        <thead class="bg-pink-100">
+                                            <tr>
+                                                <th id="math-additive-th-example" class="p-2 border text-pink-800">مثال</th>
+                                                <th id="math-additive-th-result" class="p-2 border text-pink-800">النتيجة</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white">
+                                            <tr><td class="p-2 border font-mono text-center">VI</td><td class="p-2 border text-center">5 + 1 = 6</td></tr>
+                                            <tr><td class="p-2 border font-mono text-center">VII</td><td class="p-2 border text-center">5 + 1 + 1 = 7</td></tr>
+                                            <tr><td class="p-2 border font-mono text-center">XIII</td><td class="p-2 border text-center">10 + 1 + 1 + 1 = 13</td></tr>
+                                            <tr><td class="p-2 border font-mono text-center">LXX</td><td class="p-2 border text-center">50 + 10 + 10 = 70</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Rule 2: Subtractive System -->
+                                <div class="mb-6 bg-purple-50 rounded-lg p-4 border-l-4 border-purple-500">
+                                    <h4 id="math-romani-rule2-title" class="text-md font-semibold mb-2 text-purple-700">2. النظام الطرحي</h4>
+                                    <p id="math-romani-rule2-desc" class="text-gray-700 mb-3">القاعدة: إذا سبق حرف (رقم) أصغر حرفًا أكبر، تُطرح قيمة الأصغر من الأكبر.</p>
+                                    <table class="min-w-full border border-purple-200 rounded overflow-hidden">
+                                        <thead class="bg-purple-100">
+                                            <tr>
+                                                <th id="math-subtractive-th-example" class="p-2 border text-purple-800">مثال</th>
+                                                <th id="math-subtractive-th-result" class="p-2 border text-purple-800">النتيجة</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white">
+                                            <tr><td class="p-2 border font-mono text-center">IV</td><td class="p-2 border text-center">5 - 1 = 4</td></tr>
+                                            <tr><td class="p-2 border font-mono text-center">IX</td><td class="p-2 border text-center">10 - 1 = 9</td></tr>
+                                            <tr><td class="p-2 border font-mono text-center">XL</td><td class="p-2 border text-center">50 - 10 = 40</td></tr>
+                                            <tr><td class="p-2 border font-mono text-center">XC</td><td class="p-2 border text-center">100 - 10 = 90</td></tr>
+                                            <tr><td class="p-2 border font-mono text-center">CD</td><td class="p-2 border text-center">500 - 100 = 400</td></tr>
+                                            <tr><td class="p-2 border font-mono text-center">CM</td><td class="p-2 border text-center">1000 - 100 = 900</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Important Note -->
+                                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg">
+                                    <div class="flex items-start gap-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                        </svg>
+                                        <div>
+                                            <h4 id="math-romani-note-title" class="font-bold text-yellow-800 mb-1">ملاحظة هامة:</h4>
+                                            <p id="math-romani-note-desc" class="text-yellow-700">الرومان لم يكن لديهم الصفر! كان نظامهم موضعيًا ولكنه لم يتضمن مفهوم "اللاشيء" كرقم.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 Exercises: Roman Numerals Practice -->
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                            <div class="bg-gradient-to-r from-pink-600 to-rose-600 text-white p-6">
+                                <div class="flex items-center gap-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <h3 id="math-topic2-exercises-title" class="text-xl font-bold">تمارين تفاعلية: الأرقام الرومانية</h3>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <!-- Exercise 1 -->
+                                <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+                                    <p id="math-q1-topic2" class="font-semibold mb-3 text-gray-800">1. ما هو الرقم العربي المقابل لـ XIV؟</p>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center gap-2 p-2 hover:bg-pink-50 rounded cursor-pointer">
+                                            <input type="radio" name="roman-q1" value="a" class="text-pink-600">
+                                            <span>13</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 p-2 hover:bg-pink-50 rounded cursor-pointer">
+                                            <input type="radio" name="roman-q1" value="b" class="text-pink-600">
+                                            <span>14</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 p-2 hover:bg-pink-50 rounded cursor-pointer">
+                                            <input type="radio" name="roman-q1" value="c" class="text-pink-600">
+                                            <span>15</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 p-2 hover:bg-pink-50 rounded cursor-pointer">
+                                            <input type="radio" name="roman-q1" value="d" class="text-pink-600">
+                                            <span>16</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Exercise 2 -->
+                                <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+                                    <p id="math-q2-topic2" class="font-semibold mb-3 text-gray-800">2. كيف نكتب 49 بالأرقام الرومانية؟</p>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center gap-2 p-2 hover:bg-pink-50 rounded cursor-pointer">
+                                            <input type="radio" name="roman-q2" value="a" class="text-pink-600">
+                                            <span>IL</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 p-2 hover:bg-pink-50 rounded cursor-pointer">
+                                            <input type="radio" name="roman-q2" value="b" class="text-pink-600">
+                                            <span>XLIX</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 p-2 hover:bg-pink-50 rounded cursor-pointer">
+                                            <input type="radio" name="roman-q2" value="c" class="text-pink-600">
+                                            <span>XXXXIX</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 p-2 hover:bg-pink-50 rounded cursor-pointer">
+                                            <input type="radio" name="roman-q2" value="d" class="text-pink-600">
+                                            <span>VL</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <button id="check-topic2-btn" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200">
+                                    <span id="check-answers-topic2">تحقق من الإجابات</span>
+                                </button>
+                                <div id="topic2-result" class="mt-4 p-4 bg-gray-100 rounded-lg text-center text-gray-600 font-medium hidden">
+                                    <span id="result-topic2">النتيجة: 0/2</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Positive/Negative Numbers Content -->
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                            <div class="bg-gradient-to-r from-teal-600 to-cyan-600 text-white p-6">
+                                <div class="flex items-center gap-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    <h2 id="math-topic3-title" class="text-2xl font-bold">الموضوع 3: جمع وطرح الأعداد الموجبة والسالبة</h2>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <p id="math-topic3-intro" class="text-gray-700 mb-6">القواعد الأساسية لجمع وطرح الأعداد ذات الإشارات:</p>
+                                
+                                <!-- Rule 1 -->
+                                <div class="mb-6 bg-teal-50 rounded-lg p-4 border-l-4 border-teal-500">
+                                    <div class="flex items-start gap-3">
+                                        <span class="bg-teal-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold flex-shrink-0">1</span>
+                                        <div>
+                                            <h4 id="math-topic3-rule1-title" class="font-semibold mb-2 text-teal-800">نفس الإشارة (جمع):</h4>
+                                            <p class="text-gray-700 mb-2">نجمع القيم ونحتفظ بنفس الإشارة.</p>
+                                            <ul class="space-y-1 text-gray-600">
+                                                <li id="math-topic3-rule1-ex1" class="flex items-center gap-2">
+                                                    <svg class="w-4 h-4 text-teal-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"/></svg>
+                                                    مثال (موجب): $(+5) + (+2) = +7$
+                                                </li>
+                                                <li id="math-topic3-rule1-ex2" class="flex items-center gap-2">
+                                                    <svg class="w-4 h-4 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 000 2h6a1 1 0 100-2H7z"/></svg>
+                                                    مثال (سالب): $(-5) + (-2) = -7$
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Rule 2 -->
+                                <div class="mb-6 bg-cyan-50 rounded-lg p-4 border-l-4 border-cyan-500">
+                                    <div class="flex items-start gap-3">
+                                        <span class="bg-cyan-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold flex-shrink-0">2</span>
+                                        <div>
+                                            <h4 id="math-topic3-rule2-title" class="font-semibold mb-2 text-cyan-800">إشارات مختلفة (طرح):</h4>
+                                            <p class="text-gray-700 mb-2">نطرح القيمة الأصغر من الأكبر ونأخذ إشارة العدد الأكبر.</p>
+                                            <ul class="space-y-1 text-gray-600">
+                                                <li id="math-topic3-rule2-ex1" class="flex items-center gap-2">
+                                                    <svg class="w-4 h-4 text-teal-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"/></svg>
+                                                    مثال (الموجب أكبر): $(+5) + (-2) = +3$
+                                                </li>
+                                                <li id="math-topic3-rule2-ex2" class="flex items-center gap-2">
+                                                    <svg class="w-4 h-4 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 000 2h6a1 1 0 100-2H7z"/></svg>
+                                                    مثال (السالب أكبر): $(-5) + (+2) = -3$
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Rule 3 -->
+                                <div class="mb-6 bg-blue-50 rounded-lg p-4 border-l-4 border-blue-500">
+                                    <div class="flex items-start gap-3">
+                                        <span class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold flex-shrink-0">3</span>
+                                        <div>
+                                            <h4 id="math-topic3-rule3-title" class="font-semibold mb-2 text-blue-800">طرح عدد سالب (يصبح جمع):</h4>
+                                            <ul class="space-y-1 text-gray-600">
+                                                <li id="math-topic3-rule3-ex" class="flex items-center gap-2">
+                                                    <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"/></svg>
+                                                    مثال: $(+5) - (-2) = +5 + 2 = +7$
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 Exercises: Positive/Negative Operations -->
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                            <div class="bg-gradient-to-r from-cyan-600 to-blue-600 text-white p-6">
+                                <div class="flex items-center gap-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                    </svg>
+                                    <h3 id="math-topic3-exercises-title" class="text-xl font-bold">تمارين تفاعلية: الأعداد الموجبة والسالبة</h3>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <p id="math-topic3-ex-desc" class="text-gray-700 mb-4">حل التمارين التالية:</p>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                    <div class="p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-semibold text-gray-700">1.</span> 
+                                        <span class="font-mono ml-2">(+8) + (+3) = ?</span>
+                                        <input type="number" class="ml-2 w-20 px-2 py-1 border rounded" placeholder="...">
+                                    </div>
+                                    <div class="p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-semibold text-gray-700">2.</span> 
+                                        <span class="font-mono ml-2">(-4) + (-5) = ?</span>
+                                        <input type="number" class="ml-2 w-20 px-2 py-1 border rounded" placeholder="...">
+                                    </div>
+                                    <div class="p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-semibold text-gray-700">3.</span> 
+                                        <span class="font-mono ml-2">(+10) + (-3) = ?</span>
+                                        <input type="number" class="ml-2 w-20 px-2 py-1 border rounded" placeholder="...">
+                                    </div>
+                                    <div class="p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-semibold text-gray-700">4.</span> 
+                                        <span class="font-mono ml-2">(-12) + (+4) = ?</span>
+                                        <input type="number" class="ml-2 w-20 px-2 py-1 border rounded" placeholder="...">
+                                    </div>
+                                    <div class="p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-semibold text-gray-700">5.</span> 
+                                        <span class="font-mono ml-2">(+7) - (+2) = ?</span>
+                                        <input type="number" class="ml-2 w-20 px-2 py-1 border rounded" placeholder="...">
+                                    </div>
+                                    <div class="p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-semibold text-gray-700">6.</span> 
+                                        <span class="font-mono ml-2">(-9) - (-3) = ?</span>
+                                        <input type="number" class="ml-2 w-20 px-2 py-1 border rounded" placeholder="...">
+                                    </div>
+                                    <div class="p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-semibold text-gray-700">7.</span> 
+                                        <span class="font-mono ml-2">(+6) - (-4) = ?</span>
+                                        <input type="number" class="ml-2 w-20 px-2 py-1 border rounded" placeholder="...">
+                                    </div>
+                                    <div class="p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-semibold text-gray-700">8.</span> 
+                                        <span class="font-mono ml-2">(-2) - (+8) = ?</span>
+                                        <input type="number" class="ml-2 w-20 px-2 py-1 border rounded" placeholder="...">
+                                    </div>
+                                </div>
+
+                                <button id="math-ex-toggle" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200">
+                                    <span id="math-ex-toggle-text">إظهار الحلول</span>
+                                </button>
+
+                                <div id="math-ex-solutions" class="mt-4 p-4 bg-gray-50 rounded-lg" style="display: none;">
+                                    <h4 id="math-sol-title" class="text-lg font-semibold mb-3 text-cyan-800">الحلول:</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 font-mono text-sm">
+                                        <div class="p-2 bg-white rounded">1. (+8) + (+3) = <span class="text-green-600 font-bold">+11</span></div>
+                                        <div class="p-2 bg-white rounded">2. (-4) + (-5) = <span class="text-red-600 font-bold">-9</span></div>
+                                        <div class="p-2 bg-white rounded">3. (+10) + (-3) = <span class="text-green-600 font-bold">+7</span></div>
+                                        <div class="p-2 bg-white rounded">4. (-12) + (+4) = <span class="text-red-600 font-bold">-8</span></div>
+                                        <div class="p-2 bg-white rounded">5. (+7) - (+2) = <span class="text-green-600 font-bold">+5</span></div>
+                                        <div class="p-2 bg-white rounded">6. (-9) - (-3) = <span class="text-red-600 font-bold">-6</span></div>
+                                        <div class="p-2 bg-white rounded">7. (+6) - (-4) = <span class="text-green-600 font-bold">+10</span></div>
+                                        <div class="p-2 bg-white rounded">8. (-2) - (+8) = <span class="text-red-600 font-bold">-10</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                </div>
+                
+                <!-- Math Articles Section -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+                        <span id="math-articles-title">مقالات الرياضة</span>
+                    </h2>
+                    <div id="math-articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- صفحة العلوم -->
+                <div id="page-science" class="page-content">
+                    <h1 id="page-science-title" class="text-3xl font-bold text-gray-800 mb-6">مادة العلوم</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                        <p id="page-science-desc" class="text-gray-700 mb-6">هنا سيتم وضع محتوى مادة العلوم...</p>
+                    </div>
+                    
+                    <!-- Articles Section -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+                            <span id="science-articles-title">مقالات العلوم</span>
+                        </h2>
+                        <div id="science-articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+    
+                <!-- صفحة الجغرافيا -->
+                <div id="page-geography" class="page-content">
+                    <!-- ... (نفس المحتوى) ... -->
+                    <h1 id="page-geography-title" class="text-3xl font-bold text-gray-800 mb-6">مادة الجغرافيا</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                        <p id="page-geography-desc" class="text-gray-700">هنا سيتم وضع محتوى مادة الجغرافيا...</p>
+                    </div>
+                    
+                    <!-- Articles Section -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+                            <span id="geography-articles-title">مقالات الجغرافيا</span>
+                        </h2>
+                        <div id="geography-articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+    
+                <!-- صفحة الإنجليزي -->
+                <div id="page-english" class="page-content">
+                    <!-- ... (نفس المحتوى) ... -->
+                    <h1 id="page-english-title" class="text-3xl font-bold text-gray-800 mb-6">مادة الإنجليزي</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                        <p id="page-english-desc" class="text-gray-700">هنا سيتم وضع محتوى مادة الإنجليزي...</p>
+                    </div>
+                    
+                    <!-- Articles Section -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+                            <span id="english-articles-title">مقالات الإنجليزي</span>
+                        </h2>
+                        <div id="english-articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+    
+                <!-- صفحة التكنولوجيا -->
+                <div id="page-tech" class="page-content">
+                    <!-- ... (نفس المحتوى) ... -->
+                    <h1 id="page-tech-title" class="text-3xl font-bold text-gray-800 mb-6">مادة التكنولوجيا</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                        <p id="page-tech-desc" class="text-gray-700">هنا سيتم وضع محتوى مادة التكنولوجيا...</p>
+                    </div>
+                    
+                    <!-- Articles Section -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+                            <span id="tech-articles-title">مقالات التكنولوجيا</span>
+                        </h2>
+                        <div id="tech-articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+    
+                <!-- صفحة المصادر (مع ميزة Gemini) -->
+                <div id="page-sources" class="page-content">
+                    <h1 id="page-sources-title" class="text-3xl font-bold text-gray-800 mb-6">مصادر (Sources)</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <p id="page-sources-desc" class="text-gray-700">هنا يمكن وضع روابط لمواقع مفيدة، كتب، أو أي مصادر تعليمية إضافية...</p>
+                        <ul class="list-disc list-inside space-y-2 text-blue-600 mb-6">
+                            <!-- تم تغيير الروابط -->
+                            <li><a id="page-sources-link1" href="https://www.istruzione.it/" target="_blank" rel="noopener" class="hover:underline">موقع وزارة التعليم الإيطالية</a></li>
+                            <li><a id="page-sources-link2" href="https://www.treccani.it/" target="_blank" rel="noopener" class="hover:underline">موسوعة تريكاني (Treccani)</a></li>
+                        </ul>
+    
+                        <!-- قسم الكتب المدرسية الجديد -->
+                        <div class="mb-8">
+                            <h2 id="page-sources-books-title" class="text-2xl font-semibold mb-4 text-gray-800">الكتب المدرسية</h2>
+                            <ul class="list-none space-y-4 text-gray-700">
+                                <li>
+                                    <strong class="font-medium text-gray-900">ITALIANO:</strong> "IL LIBRO DI ITALIANO" (Loescher Editore)
+                                </li>
+                                <li>
+                                    <strong class="font-medium text-gray-900">ITALIANO - ANTOLOGIA:</strong> "LEGGERE PER SCRIVERE" (Loescher Editore)
+                                </li>
+                                <li>
+                                    <strong class="font-medium text-gray-900">STORIA e GEOGRAFIA:</strong> "LEGGERE LA CIVILTÀ" (Bonacci Editore)
+                                </li>
+                                <li>
+                                    <strong class="font-medium text-gray-900">MATEMATICA e SCIENZE:</strong> "IL LIBRO DI MATEMATICA E SCIENZE" (Loescher Editore)
+                                </li>
+                                <li>
+                                    <strong class="font-medium text-gray-900">INGLESE:</strong> "Il nuovo LIBRO DI INGLESE" (Loescher Editore)
+                                </li>
+                                <li>
+                                    <strong class="font-medium text-gray-900">TECNOLOGIA:</strong> "IL LIBRO DI TECNOLOGIA E INFORMATICA" (Loescher Editore)
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+    
+                <!-- صفحة الأرشيف -->
+                <div id="page-archive" class="page-content">
+                    <!-- ... (نفس المحتوى) ... -->
+                    <h1 id="page-archive-title" class="text-3xl font-bold text-gray-800 mb-6">الأرشيف</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <p id="page-archive-desc" class="text-gray-700">هنا سيتم وضع المواد القديمة، امتحانات سابقة، أو أي محتوى مؤرشف...</p>
+                    </div>
+                </div>
+
+                <!-- صفحة مكتبة الملفات -->
+                <div id="page-files" class="page-content">
+                    <h1 id="page-files-title" class="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <svg class="w-10 h-10 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                        </svg>
+                        مكتبة الملفات
+                    </h1>
+
+                    <!-- Search Bar -->
+                    <div class="bg-white rounded-xl shadow-lg p-4 mb-6">
+                        <div class="relative">
+                            <input type="text" id="search-input" placeholder="🔍 ابحث عن ملف..." 
+                                   class="w-full px-5 py-3 pr-12 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:outline-none"
+                                   onkeyup="filterFiles()">
+                            <svg class="absolute left-4 top-4 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Files Grid -->
+                    <div id="files-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="empty-state" class="hidden bg-white rounded-xl shadow-lg p-12 text-center">
+                        <div class="text-6xl mb-4">📂</div>
+                        <h3 id="files-empty-title" class="text-2xl font-bold text-gray-800 mb-2">لا توجد ملفات متاحة</h3>
+                        <p id="files-empty-desc" class="text-gray-600">سيتم إضافة الملفات قريباً</p>
+                    </div>
+
+                    <!-- No Results State -->
+                    <div id="no-results" class="hidden bg-white rounded-xl shadow-lg p-12 text-center">
+                        <div class="text-6xl mb-4">🔍</div>
+                        <h3 id="files-no-results-title" class="text-2xl font-bold text-gray-800 mb-2">لا توجد نتائج</h3>
+                        <p id="files-no-results-desc" class="text-gray-600">جرب البحث بكلمات أخرى</p>
+                    </div>
+                </div>
+            </div> <!-- نهاية حاوية المحتوى p-8 -->
+
+        </main>
+    </div>
+
+    <script src="js/translations.js?v=8.0"></script>
+    <script src="js/navigation.js?v=8.0"></script>
+    <script src="js/content-display.js?v=8.0"></script>
+    <script src="js/files-manager.js?v=8.0"></script>
+    
+    <script>
+    // Highlight today's column in the schedule table
+    function highlightTodaySchedule() {
+        const today = new Date().getDay(); // 0=Sunday, 1=Monday, etc.
+        const dayMap = {
+            1: 'monday',
+            2: 'tuesday',
+            3: 'wednesday',
+            4: 'thursday'
+        };
+        
+        const todayKey = dayMap[today];
+        if (todayKey) {
+            // Highlight header
+            const headers = document.querySelectorAll('#schedule-table th[data-day]');
+            headers.forEach(header => {
+                if (header.getAttribute('data-day') === todayKey) {
+                    header.classList.add('bg-indigo-100', 'font-bold');
+                }
+            });
+            
+            // Highlight cells
+            const cells = document.querySelectorAll('#schedule-table td[data-day]');
+            cells.forEach(cell => {
+                if (cell.getAttribute('data-day') === todayKey) {
+                    cell.classList.add('bg-indigo-50');
+                }
+            });
+        }
+    }
+    
+    // Run when page loads
+    document.addEventListener('DOMContentLoaded', highlightTodaySchedule);
+    </script>
+
+</body>
+</html>
+
+
