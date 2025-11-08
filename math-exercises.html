@@ -28,6 +28,7 @@
         }
         input[type="number"] {
             -moz-appearance: textfield;
+            appearance: textfield;
             text-align: center;
             font-weight: 500;
         }
@@ -82,90 +83,246 @@
             display: block;
         }
 
-        /* تنسيق مبدل اللغة */
-        #lang-switcher-container {
-            position: absolute;
-            top: 1rem;
-            /* سيتم تحديد الاتجاه (left/right) بالجافاسكريبت */
+        /* تحسينات للموبايل */
+        @media (max-width: 640px) {
+            .tab-button {
+                font-size: 0.875rem;
+                padding: 0.5rem 0.75rem;
+            }
         }
-        /* تعديل الهيدر لإفساح المجال لمبدل اللغة */
-        header {
-            position: relative;
+        
+        /* تأثيرات إضافية */
+        .question-input {
+            transition: all 0.3s ease;
+        }
+        
+        .question-input:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .question-item {
+            transition: all 0.3s ease;
+        }
+        
+        .question-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* تأثيرات الإجابة الصحيحة والخاطئة */
+        .correct-glow {
+            animation: correctGlow 0.6s ease-out;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .incorrect-shake {
+            animation: shake 0.5s ease-out;
+            border-color: #ef4444 !important;
+        }
+        
+        @keyframes correctGlow {
+            0% {
+                box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+            }
+            100% {
+                box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes bounce-in {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(-10px);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.05) translateY(0);
+            }
+            100% {
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .animate-bounce-in {
+            animation: bounce-in 0.4s ease-out;
+        }
+        
+        .feedback-message {
+            transition: all 0.3s ease;
+        }
+        
+        /* تنسيق زر التحقق */
+        .check-btn {
+            box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+        }
+        
+        .check-btn:hover {
+            box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .check-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(79, 70, 229, 0.2);
+        }
+        
+        /* تأثير النبض للأزرار */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+        
+        #check-answers-btn:hover,
+        #reset-quiz-btn:hover,
+        #show-solutions-btn:hover {
+            animation: pulse 2s infinite;
+        }
+        
+        /* تأثير الانزلاق السلس */
+        .quiz-section {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
 <body class="bg-gray-100 p-4 md:p-8">
 
-    <div class="max-w-7xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden">
+    <div class="max-w-7xl mx-auto bg-white shadow-xl rounded-lg sm:rounded-2xl overflow-hidden">
         <!-- الهيدر والتبويبات -->
-        <header class="p-6 md:p-8 bg-gradient-to-r from-indigo-600 to-blue-500 text-white">
+        <header class="p-4 sm:p-6 md:p-8 bg-gradient-to-r from-indigo-600 to-blue-500 text-white">
             
-            <!-- حاوية مبدل اللغة -->
-            <div id="lang-switcher-container" class="md:left-8 left-4">
-                <select id="lang-switcher" class="bg-white/30 text-white p-2 rounded-md font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-white">
+            <!-- شريط العلوي يحتوي على زر العودة ومبدل اللغة -->
+            <div class="flex justify-between items-center mb-6">
+                <!-- زر العودة للصفحة الرئيسية -->
+                <a href="index.html" class="inline-flex items-center gap-1 sm:gap-2 bg-white/20 hover:bg-white/30 text-white px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg font-medium transition-all duration-200 text-xs sm:text-sm backdrop-blur-sm">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    <span id="back-home-btn">العودة للرئيسية</span>
+                </a>
+                
+                <!-- مبدل اللغة -->
+                <select id="lang-switcher" class="bg-white/30 text-white px-2 py-1.5 sm:px-3 sm:py-2 rounded-md text-xs sm:text-sm font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-white">
                     <option value="ar" class="text-black">العربية</option>
                     <option value="en" class="text-black">English</option>
-                    <option value="it" class="text-black">Italiano</option>
+                    <option value="it" class="text-black" selected>Italiano</option>
                     <option value="es" class="text-black">Español</option>
                 </select>
             </div>
 
-            <h1 class="text-2xl md:text-4xl font-bold text-center mb-6" data-lang-key="header">مركز تمارين الرياضيات التفاعلية</h1>
-            <nav class="flex flex-wrap justify-center gap-2 md:gap-4" id="tabs-container">
-                <button class="tab-btn active py-2 px-4 rounded-full font-semibold bg-white text-indigo-600 shadow-sm" onclick="switchSection('addNegative')" data-lang-key="tabAddNegative">جمع الأعداد السالبة</button>
-                <button class="tab-btn py-2 px-4 rounded-full font-semibold bg-white/20 text-white hover:bg-white/30" onclick="switchSection('subtractNegative')" data-lang-key="tabSubtractNegative">طرح الأعداد السالبة</button>
-                <button class="tab-btn py-2 px-4 rounded-full font-semibold bg-white/20 text-white hover:bg-white/30" onclick="switchSection('multiply')" data-lang-key="tabMultiply">ضرب مطول</button>
-                <button class="tab-btn py-2 px-4 rounded-full font-semibold bg-white/20 text-white hover:bg-white/30" onclick="switchSection('divide')" data-lang-key="tabDivide">قسمة مطولة</button>
+            <h1 class="text-xl sm:text-2xl md:text-4xl font-bold text-center mb-4 sm:mb-6" data-lang-key="header">مركز تمارين الرياضيات التفاعلية</h1>
+            <nav class="flex flex-wrap justify-center gap-2 sm:gap-3 md:gap-4" id="tabs-container">
+                <button class="tab-button tab-btn active py-2 px-3 sm:px-4 rounded-full font-semibold bg-white text-indigo-600 shadow-sm text-sm sm:text-base" onclick="switchSection('mixed')" data-lang-key="tabMixed">جمع وطرح مختلط</button>
+                <button class="tab-button tab-btn py-2 px-3 sm:px-4 rounded-full font-semibold bg-white/20 text-white hover:bg-white/30 text-sm sm:text-base" onclick="switchSection('multiply')" data-lang-key="tabMultiply">ضرب مطول</button>
+                <button class="tab-button tab-btn py-2 px-3 sm:px-4 rounded-full font-semibold bg-white/20 text-white hover:bg-white/30 text-sm sm:text-base" onclick="switchSection('divide')" data-lang-key="tabDivide">قسمة مطولة</button>
             </nav>
         </header>
 
         <!-- حاوية الأسئلة -->
-        <main class="p-6 md:p-8">
-            <!-- قسم جمع الأعداد السالبة -->
-            <section id="addNegative-section" class="quiz-section active">
-                <h2 id="h-addNegative" class="text-2xl font-semibold text-gray-800 mb-4">التمرين 1: جمع الأعداد السالبة (50 سؤال)</h2>
-                <div id="addNegative-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                    <!-- سيتم ملء الأسئلة هنا عبر جافاسكريبت -->
-                </div>
-            </section>
-
-            <!-- قسم طرح الأعداد السالبة -->
-            <section id="subtractNegative-section" class="quiz-section">
-                <h2 id="h-subtractNegative" class="text-2xl font-semibold text-gray-800 mb-4">التمرين 2: طرح الأعداد السالبة (50 سؤال)</h2>
-                <div id="subtractNegative-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <main class="p-3 sm:p-6 md:p-8">
+            <!-- قسم الجمع والطرح المختلط -->
+            <section id="mixed-section" class="quiz-section active">
+                <h2 id="h-mixed" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-4">التمرين 1: جمع وطرح الأعداد الموجبة والسالبة (50 سؤال)</h2>
+                <p id="p-mixedNote" class="text-xs sm:text-sm text-gray-600 mb-4">تمارين متنوعة تجمع بين الجمع والطرح مع أعداد موجبة وسالبة وأقواس</p>
+                
+                <div id="mixed-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                     <!-- سيتم ملء الأسئلة هنا عبر جافاسكريبت -->
                 </div>
             </section>
 
             <!-- قسم الضرب المطول -->
             <section id="multiply-section" class="quiz-section">
-                <h2 id="h-multiply" class="text-2xl font-semibold text-gray-800 mb-4">التمرين 3: الضرب المطول (50 سؤال)</h2>
-                <div id="multiply-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <h2 id="h-multiply" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-4">التمرين 3: الضرب المطول (50 سؤال)</h2>
+                
+                <div id="multiply-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                     <!-- سيتم ملء الأسئلة هنا عبر جافاسكريبت -->
                 </div>
             </section>
 
             <!-- قسم القسمة المطولة -->
             <section id="divide-section" class="quiz-section">
-                <h2 id="h-divide" class="text-2xl font-semibold text-gray-800 mb-4">التمرين 4: القسمة المطولة (50 سؤال)</h2>
-                <p id="p-divideNote" class="text-sm text-gray-600 mb-4">ملاحظة: جميع مسائل القسمة هنا ناتجها عدد صحيح بدون باقٍ.</p>
-                <div id="divide-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <h2 id="h-divide" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-4">التمرين 4: القسمة المطولة (50 سؤال)</h2>
+                <p id="p-divideNote" class="text-xs sm:text-sm text-gray-600 mb-4">ملاحظة: جميع مسائل القسمة هنا ناتجها عدد صحيح بدون باقٍ.</p>
+                
+                <div id="divide-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                     <!-- سيتم ملء الأسئلة هنا عبر جافاسكريبت -->
                 </div>
             </section>
 
+            <!-- شريط التقدم -->
+            <div id="progress-container" class="mb-6 hidden">
+                <div class="bg-gray-200 rounded-full h-3 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-green-500 to-emerald-600 h-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between items-center mt-2 text-sm text-gray-600">
+                    <span id="progress-text">0/50 أسئلة مجابة</span>
+                    <span id="progress-percentage">0%</span>
+                </div>
+            </div>
+
             <!-- أزرار التحكم والنتيجة -->
-            <footer class="mt-8 pt-6 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="flex gap-4">
-                    <button id="check-answers-btn" class="py-3 px-6 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition-all" data-lang-key="checkButton">
+            <footer class="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-200">
+                <!-- النتيجة في الأعلى -->
+                <div id="result-container" class="mb-4 text-center hidden">
+                    <div class="inline-block bg-gradient-to-r from-indigo-50 to-blue-50 rounded-xl p-4 border-2 border-indigo-200">
+                        <div class="flex items-center gap-3">
+                            <svg id="result-icon" class="w-10 h-10" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            <div class="text-left">
+                                <div id="result-score" class="text-2xl font-bold text-gray-800"></div>
+                                <div id="result-message" class="text-sm text-gray-600"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- الأزرار -->
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                    <button id="check-answers-btn" class="flex-1 sm:flex-none py-3 px-6 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 active:scale-95 transition-all text-sm sm:text-base inline-flex items-center justify-center gap-2" data-lang-key="checkButton">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
                         تصحيح الإجابات
                     </button>
-                    <button id="reset-quiz-btn" class="py-3 px-6 bg-gray-600 text-white font-semibold rounded-lg shadow-md hover:bg-gray-700 transition-all" data-lang-key="resetButton">
+                    <button id="reset-quiz-btn" class="flex-1 sm:flex-none py-3 px-6 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 active:scale-95 transition-all text-sm sm:text-base inline-flex items-center justify-center gap-2" data-lang-key="resetButton">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
                         تمارين جديدة
                     </button>
-                </div>
-                <div id="result-container" class="text-xl font-bold text-gray-800 h-8">
-                    <!-- ستظهر النتيجة هنا -->
+                    <button id="show-solutions-btn" class="flex-1 sm:flex-none py-3 px-6 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 active:scale-95 transition-all text-sm sm:text-base inline-flex items-center justify-center gap-2 hidden" data-lang-key="showSolutionsButton">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                        عرض الحلول
+                    </button>
                 </div>
             </footer>
         </main>
@@ -174,11 +331,10 @@
     <script defer>
         const NUM_QUESTIONS = 50;
         let currentSection = 'addNegative'; // القسم النشط حالياً
-        let currentLang = 'ar'; // اللغة النشطة حالياً
+        let currentLang = 'it'; // اللغة النشطة حالياً (الإيطالية افتراضياً)
         
         const questions = {
-            addNegative: [],
-            subtractNegative: [],
+            mixed: [],
             multiply: [],
             divide: []
         };
@@ -188,74 +344,198 @@
             ar: {
                 title: "تمارين الرياضيات التفاعلية",
                 header: "مركز تمارين الرياضيات التفاعلية",
-                tabAddNegative: "جمع الأعداد السالبة",
-                tabSubtractNegative: "طرح الأعداد السالبة",
+                tabMixed: "جمع وطرح مختلط",
                 tabMultiply: "ضرب مطول",
                 tabDivide: "قسمة مطولة",
-                sectionTitleAdd: "التمرين 1: جمع الأعداد السالبة",
-                sectionTitleSub: "التمرين 2: طرح الأعداد السالبة",
-                sectionTitleMul: "التمرين 3: الضرب المطول",
-                sectionTitleDiv: "التمرين 4: القسمة المطولة",
+                sectionTitleMixed: "التمرين 1: جمع وطرح الأعداد الموجبة والسالبة",
+                mixedNote: "تمارين متنوعة تجمع بين الجمع والطرح مع أعداد موجبة وسالبة وأقواس",
+                sectionTitleMul: "التمرين 2: الضرب المطول",
+                sectionTitleDiv: "التمرين 3: القسمة المطولة",
                 divideNote: "ملاحظة: جميع مسائل القسمة هنا ناتجها عدد صحيح بدون باقٍ.",
                 checkButton: "تصحيح الإجابات",
                 resetButton: "تمارين جديدة",
+                showSolutionsButton: "عرض الحلول",
+                backHomeBtn: "العودة للرئيسية",
+                checkBtn: "تحقق",
+                correctMsg: "✓ صحيح!",
+                incorrectMsg: "✗ خطأ، الحل:",
                 resultText: "النتيجة:",
                 solutionText: "الحل:",
-                questionCount: "سؤال" // e.g. "50 سؤال"
+                questionCount: "سؤال",
+                progressText: "أسئلة مجابة",
+                excellentMsg: "ممتاز! 🎉",
+                greatMsg: "رائع! 👏",
+                goodMsg: "جيد! 👍",
+                needPracticeMsg: "تحتاج لمزيد من التمرين 💪",
+                exampleTitle: "📝 مثال توضيحي:",
+                addNegExample1: "<strong>الخطوة 1:</strong> عند جمع عددين سالبين، نجمع قيمهما المطلقة",
+                addNegExample2: "<strong>الخطوة 2:</strong> 15 + 8 = 23",
+                addNegExample3: "<strong>الخطوة 3:</strong> النتيجة تكون سالبة",
+                addNegExample4: "الجواب: -23",
+                subNegExample1: "<strong>الخطوة 1:</strong> طرح عدد سالب = جمع العدد الموجب",
+                subNegExample2: "<strong>الخطوة 2:</strong> 12 - (-5) = 12 + 5",
+                subNegExample3: "<strong>الخطوة 3:</strong> 12 + 5 = 17",
+                subNegExample4: "الجواب: 17",
+                mulExample1: "<strong>الخطوة 1:</strong> نضرب 234 × 6 = 1,404",
+                mulExample2: "<strong>الخطوة 2:</strong> نضرب 234 × 50 = 11,700",
+                mulExample3: "<strong>الخطوة 3:</strong> نجمع: 1,404 + 11,700",
+                mulExample4: "الجواب: 13,104",
+                divExample1: "<strong>الخطوة 1:</strong> كم مرة 12 في 59؟ → 4 مرات (12 × 4 = 48)",
+                divExample2: "<strong>الخطوة 2:</strong> الباقي: 59 - 48 = 11، ننزل 1 → 111",
+                divExample3: "<strong>الخطوة 3:</strong> كم مرة 12 في 111؟ → 9 مرات (12 × 9 = 108)",
+                divExample4: "<strong>الخطوة 4:</strong> الباقي: 111 - 108 = 3، ننزل 0 → 30",
+                divExample5: "<strong>الخطوة 5:</strong> كم مرة 12 في 30؟ → 2 مرات (12 × 2 = 24)",
+                divExample6: "<strong>الخطوة 6:</strong> الباقي: 30 - 24 = 6، ننزل 0 → 60",
+                divExample7: "<strong>الخطوة 7:</strong> كم مرة 12 في 60؟ → 5 مرات (12 × 5 = 60)",
+                divExample8: "<strong>الخطوة 8:</strong> الباقي: 60 - 60 = 0 (القسمة تامة)",
+                divExample9: "الجواب النهائي: 49.25"
             },
             en: {
                 title: "Interactive Math Practice",
                 header: "Interactive Math Practice Center",
-                tabAddNegative: "Negative Addition",
-                tabSubtractNegative: "Negative Subtraction",
+                tabMixed: "Mixed Add/Subtract",
                 tabMultiply: "Long Multiplication",
                 tabDivide: "Long Division",
-                sectionTitleAdd: "Exercise 1: Negative Addition",
-                sectionTitleSub: "Exercise 2: Negative Subtraction",
-                sectionTitleMul: "Exercise 3: Long Multiplication",
-                sectionTitleDiv: "Exercise 4: Long Division",
+                sectionTitleMixed: "Exercise 1: Mixed Addition and Subtraction with Positive and Negative Numbers",
+                mixedNote: "Various exercises combining addition and subtraction with positive and negative numbers and parentheses",
+                sectionTitleMul: "Exercise 2: Long Multiplication",
+                sectionTitleDiv: "Exercise 3: Long Division",
                 divideNote: "Note: All division problems here result in a whole number (no remainder).",
                 checkButton: "Check Answers",
                 resetButton: "New Exercises",
+                showSolutionsButton: "Show Solutions",
+                backHomeBtn: "Back to Home",
+                checkBtn: "Check",
+                correctMsg: "✓ Correct!",
+                incorrectMsg: "✗ Wrong, answer:",
                 resultText: "Result:",
                 solutionText: "Solution:",
-                questionCount: "Questions" // e.g. "50 Questions"
+                questionCount: "questions",
+                progressText: "questions answered",
+                excellentMsg: "Excellent! 🎉",
+                greatMsg: "Great! 👏",
+                goodMsg: "Good! 👍",
+                needPracticeMsg: "Keep practicing 💪",
+                exampleTitle: "📝 Example:",
+                addNegExample1: "<strong>Step 1:</strong> When adding two negative numbers, add their absolute values",
+                addNegExample2: "<strong>Step 2:</strong> 15 + 8 = 23",
+                addNegExample3: "<strong>Step 3:</strong> The result is negative",
+                addNegExample4: "Answer: -23",
+                subNegExample1: "<strong>Step 1:</strong> Subtracting a negative = adding a positive",
+                subNegExample2: "<strong>Step 2:</strong> 12 - (-5) = 12 + 5",
+                subNegExample3: "<strong>Step 3:</strong> 12 + 5 = 17",
+                subNegExample4: "Answer: 17",
+                mulExample1: "<strong>Step 1:</strong> Multiply 234 × 6 = 1,404",
+                mulExample2: "<strong>Step 2:</strong> Multiply 234 × 50 = 11,700",
+                mulExample3: "<strong>Step 3:</strong> Add: 1,404 + 11,700",
+                mulExample4: "Answer: 13,104",
+                divExample1: "<strong>Step 1:</strong> How many times does 12 go into 59? → 4 times (12 × 4 = 48)",
+                divExample2: "<strong>Step 2:</strong> Remainder: 59 - 48 = 11, bring down 1 → 111",
+                divExample3: "<strong>Step 3:</strong> How many times does 12 go into 111? → 9 times (12 × 9 = 108)",
+                divExample4: "<strong>Step 4:</strong> Remainder: 111 - 108 = 3, bring down 0 → 30",
+                divExample5: "<strong>Step 5:</strong> How many times does 12 go into 30? → 2 times (12 × 2 = 24)",
+                divExample6: "<strong>Step 6:</strong> Remainder: 30 - 24 = 6, bring down 0 → 60",
+                divExample7: "<strong>Step 7:</strong> How many times does 12 go into 60? → 5 times (12 × 5 = 60)",
+                divExample8: "<strong>Step 8:</strong> Remainder: 60 - 60 = 0 (complete division)",
+                divExample9: "Final Answer: 49.25"
             },
             it: {
                 title: "Esercizi di Matematica Interattivi",
                 header: "Centro Esercizi di Matematica Interattivi",
-                tabAddNegative: "Addizione Negativi",
-                tabSubtractNegative: "Sottrazione Negativi",
+                tabMixed: "Addizione e Sottrazione Miste",
                 tabMultiply: "Moltiplicazione Lunga",
                 tabDivide: "Divisione Lunga",
-                sectionTitleAdd: "Esercizio 1: Addizione Negativi",
-                sectionTitleSub: "Esercizio 2: Sottrazione Negativi",
-                sectionTitleMul: "Esercizio 3: Moltiplicazione Lunga",
-                sectionTitleDiv: "Esercizio 4: Divisione Lunga",
+                sectionTitleMixed: "Esercizio 1: Addizione e Sottrazione di Numeri Positivi e Negativi",
+                mixedNote: "Esercizi vari che combinano addizione e sottrazione con numeri positivi e negativi e parentesi",
+                sectionTitleMul: "Esercizio 2: Moltiplicazione Lunga",
+                sectionTitleDiv: "Esercizio 3: Divisione Lunga",
                 divideNote: "Nota: Tutti i problemi di divisione qui risultano in un numero intero (senza resto).",
                 checkButton: "Controlla Risposte",
                 resetButton: "Nuovi Esercizi",
+                showSolutionsButton: "Mostra Soluzioni",
+                backHomeBtn: "Torna alla Home",
+                checkBtn: "Verifica",
+                correctMsg: "✓ Corretto!",
+                incorrectMsg: "✗ Sbagliato, risposta:",
                 resultText: "Risultato:",
                 solutionText: "Soluzione:",
-                questionCount: "Domande" // e.g. "50 Domande"
+                questionCount: "Domande",
+                progressText: "domande risposte",
+                excellentMsg: "Eccellente! 🎉",
+                greatMsg: "Ottimo! 👏",
+                goodMsg: "Bene! 👍",
+                needPracticeMsg: "Continua a praticare 💪",
+                exampleTitle: "📝 Esempio:",
+                addNegExample1: "<strong>Passo 1:</strong> Quando si sommano due numeri negativi, sommiamo i loro valori assoluti",
+                addNegExample2: "<strong>Passo 2:</strong> 15 + 8 = 23",
+                addNegExample3: "<strong>Passo 3:</strong> Il risultato è negativo",
+                addNegExample4: "Risposta: -23",
+                subNegExample1: "<strong>Passo 1:</strong> Sottrarre un negativo = aggiungere un positivo",
+                subNegExample2: "<strong>Passo 2:</strong> 12 - (-5) = 12 + 5",
+                subNegExample3: "<strong>Passo 3:</strong> 12 + 5 = 17",
+                subNegExample4: "Risposta: 17",
+                mulExample1: "<strong>Passo 1:</strong> Moltiplichiamo 234 × 6 = 1.404",
+                mulExample2: "<strong>Passo 2:</strong> Moltiplichiamo 234 × 50 = 11.700",
+                mulExample3: "<strong>Passo 3:</strong> Sommiamo: 1.404 + 11.700",
+                mulExample4: "Risposta: 13.104",
+                divExample1: "<strong>Passo 1:</strong> Quante volte 12 sta in 59? → 4 volte (12 × 4 = 48)",
+                divExample2: "<strong>Passo 2:</strong> Resto: 59 - 48 = 11, portiamo giù 1 → 111",
+                divExample3: "<strong>Passo 3:</strong> Quante volte 12 sta in 111? → 9 volte (12 × 9 = 108)",
+                divExample4: "<strong>Passo 4:</strong> Resto: 111 - 108 = 3, portiamo giù 0 → 30",
+                divExample5: "<strong>Passo 5:</strong> Quante volte 12 sta in 30? → 2 volte (12 × 2 = 24)",
+                divExample6: "<strong>Passo 6:</strong> Resto: 30 - 24 = 6, portiamo giù 0 → 60",
+                divExample7: "<strong>Passo 7:</strong> Quante volte 12 sta in 60? → 5 volte (12 × 5 = 60)",
+                divExample8: "<strong>Passo 8:</strong> Resto: 60 - 60 = 0 (divisione completa)",
+                divExample9: "Risposta Finale: 49.25"
             },
             es: {
                 title: "Práctica de Matemáticas Interactiva",
                 header: "Centro de Práctica de Matemáticas Interactivo",
-                tabAddNegative: "Suma de Negativos",
-                tabSubtractNegative: "Resta de Negativos",
+                tabMixed: "Suma y Resta Mixtas",
                 tabMultiply: "Multiplicación Larga",
                 tabDivide: "División Larga",
-                sectionTitleAdd: "Ejercicio 1: Suma de Negativos",
-                sectionTitleSub: "Ejercicio 2: Resta de Negativos",
-                sectionTitleMul: "Ejercicio 3: Multiplicación Larga",
-                sectionTitleDiv: "Ejercicio 4: División Larga",
+                sectionTitleMixed: "Ejercicio 1: Suma y Resta de Números Positivos y Negativos",
+                mixedNote: "Ejercicios variados que combinan suma y resta con números positivos y negativos y paréntesis",
+                sectionTitleMul: "Ejercicio 2: Multiplicación Larga",
+                sectionTitleDiv: "Ejercicio 3: División Larga",
                 divideNote: "Nota: Todos los problemas de división aquí dan como resultado un número entero (sin resto).",
                 checkButton: "Comprobar Respuestas",
                 resetButton: "Nuevos Ejercicios",
+                showSolutionsButton: "Mostrar Soluciones",
+                backHomeBtn: "Volver al Inicio",
+                checkBtn: "Verificar",
+                correctMsg: "✓ ¡Correcto!",
+                incorrectMsg: "✗ Incorrecto, respuesta:",
                 resultText: "Resultado:",
                 solutionText: "Solución:",
-                questionCount: "Preguntas" // e.g. "50 Preguntas"
+                questionCount: "Preguntas",
+                progressText: "preguntas respondidas",
+                excellentMsg: "¡Excelente! 🎉",
+                greatMsg: "¡Genial! 👏",
+                goodMsg: "¡Bien! 👍",
+                needPracticeMsg: "Sigue practicando 💪",
+                exampleTitle: "📝 Ejemplo:",
+                addNegExample1: "<strong>Paso 1:</strong> Al sumar dos números negativos, sumamos sus valores absolutos",
+                addNegExample2: "<strong>Paso 2:</strong> 15 + 8 = 23",
+                addNegExample3: "<strong>Paso 3:</strong> El resultado es negativo",
+                addNegExample4: "Respuesta: -23",
+                subNegExample1: "<strong>Paso 1:</strong> Restar un negativo = sumar un positivo",
+                subNegExample2: "<strong>Paso 2:</strong> 12 - (-5) = 12 + 5",
+                subNegExample3: "<strong>Paso 3:</strong> 12 + 5 = 17",
+                subNegExample4: "Respuesta: 17",
+                mulExample1: "<strong>Paso 1:</strong> Multiplicamos 234 × 6 = 1.404",
+                mulExample2: "<strong>Paso 2:</strong> Multiplicamos 234 × 50 = 11.700",
+                mulExample3: "<strong>Paso 3:</strong> Sumamos: 1.404 + 11.700",
+                mulExample4: "Respuesta: 13.104",
+                divExample1: "<strong>Paso 1:</strong> ¿Cuántas veces cabe 12 en 59? → 4 veces (12 × 4 = 48)",
+                divExample2: "<strong>Paso 2:</strong> Resto: 59 - 48 = 11, bajamos 1 → 111",
+                divExample3: "<strong>Paso 3:</strong> ¿Cuántas veces cabe 12 en 111? → 9 veces (12 × 9 = 108)",
+                divExample4: "<strong>Paso 4:</strong> Resto: 111 - 108 = 3, bajamos 0 → 30",
+                divExample5: "<strong>Paso 5:</strong> ¿Cuántas veces cabe 12 en 30? → 2 veces (12 × 2 = 24)",
+                divExample6: "<strong>Paso 6:</strong> Resto: 30 - 24 = 6, bajamos 0 → 60",
+                divExample7: "<strong>Paso 7:</strong> ¿Cuántas veces cabe 12 en 60? → 5 veces (12 × 5 = 60)",
+                divExample8: "<strong>Paso 8:</strong> Resto: 60 - 60 = 0 (división completa)",
+                divExample9: "Respuesta Final: 49.25"
             }
         };
 
@@ -279,17 +559,30 @@
             document.querySelectorAll('[data-lang-key]').forEach(el => {
                 const key = el.dataset.langKey;
                 if (langStrings[key]) {
-                    el.textContent = langStrings[key];
+                    el.innerHTML = langStrings[key];
                 }
             });
 
             // 4. تحديث العناوين المركبة (العنوان + عدد الأسئلة)
             const qCount = `(${NUM_QUESTIONS} ${langStrings.questionCount})`;
-            document.getElementById('h-addNegative').textContent = `${langStrings.sectionTitleAdd} ${qCount}`;
-            document.getElementById('h-subtractNegative').textContent = `${langStrings.sectionTitleSub} ${qCount}`;
+            document.getElementById('h-mixed').textContent = `${langStrings.sectionTitleMixed} ${qCount}`;
+            document.getElementById('p-mixedNote').textContent = langStrings.mixedNote;
             document.getElementById('h-multiply').textContent = `${langStrings.sectionTitleMul} ${qCount}`;
             document.getElementById('h-divide').textContent = `${langStrings.sectionTitleDiv} ${qCount}`;
             document.getElementById('p-divideNote').textContent = langStrings.divideNote;
+            
+            // تحديث زر العودة للرئيسية
+            const backHomeBtn = document.getElementById('back-home-btn');
+            if (backHomeBtn) backHomeBtn.textContent = langStrings.backHomeBtn;
+            
+            // تحديث زر عرض الحلول
+            const showSolutionsBtn = document.getElementById('show-solutions-btn');
+            if (showSolutionsBtn) {
+                const btnText = showSolutionsBtn.querySelector('span:last-child');
+                if (!btnText) {
+                    showSolutionsBtn.innerHTML = showSolutionsBtn.innerHTML.replace(/[^<>]+$/, langStrings.showSolutionsButton);
+                }
+            }
 
             // 5. تحديث نصوص "الحل" داخل الأسئلة المولدة
             document.querySelectorAll('.solution-span').forEach(span => {
@@ -301,8 +594,7 @@
                 let index = idParts[3];
                 let section;
 
-                if (sectionKey === 'add') section = 'addNegative';
-                else if (sectionKey === 'sub') section = 'subtractNegative';
+                if (sectionKey === 'mixed') section = 'mixed';
                 else if (sectionKey === 'mul') section = 'multiply';
                 else if (sectionKey === 'div') section = 'divide';
                 
@@ -314,16 +606,11 @@
 
             // 6. مسح نص النتيجة لأنه يحتاج للترجمة عند الفحص
             document.getElementById('result-container').textContent = '';
-
-            // 7. تحديث موقع مبدل اللغة بناءً على الاتجاه
-            const switcher = document.getElementById('lang-switcher-container');
-            if (lang === 'ar') {
-                switcher.classList.remove('md:right-8', 'right-4');
-                switcher.classList.add('md:left-8', 'left-4');
-            } else {
-                switcher.classList.remove('md:left-8', 'left-4');
-                switcher.classList.add('md:right-8', 'right-4');
-            }
+            
+            // 7. إعادة رسم جميع الأسئلة لتحديث نصوص الأزرار
+            renderQuestions('mixed');
+            renderQuestions('multiply');
+            renderQuestions('divide');
         }
 
 
@@ -335,33 +622,87 @@
         }
 
         // --- وظائف توليد الأسئلة ---
-        function generateAddNegative() {
-            questions.addNegative = [];
-            for (let i = 0; i < NUM_QUESTIONS; i++) {
-                let n1 = getRandomInt(-250, 250); 
-                let n2 = getRandomInt(-250, 250);
-                if (n1 > 0 && n2 > 0) {
-                    n1 = -n1;
-                }
-                const questionText = `${n1} + (${n2})`;
-                const answer = n1 + n2;
-                questions.addNegative.push({
-                    id: `q-add-${i}`,
-                    question: questionText,
-                    answer: answer
-                });
+        
+        // دالة مساعدة لعرض الرقم مع الأقواس إذا لزم الأمر
+        function formatNumber(num, needsParens = false, bracketType = 'round') {
+            const brackets = {
+                round: ['(', ')'],
+                square: ['[', ']'],
+                curly: ['{', '}']
+            };
+            const [open, close] = brackets[bracketType] || brackets.round;
+            
+            if (num < 0) {
+                return `${open}${num}${close}`;
             }
+            return needsParens ? `${open}${num}${close}` : num.toString();
         }
 
-        function generateSubtractNegative() {
-            questions.subtractNegative = [];
+        // دالة لتوليد تمارين جمع وطرح معقدة مع أقواس متعددة
+        function generateMixedOperations() {
+            questions.mixed = [];
             for (let i = 0; i < NUM_QUESTIONS; i++) {
-                const n1 = getRandomInt(-250, 250);
-                const n2 = getRandomInt(-250, 250);
-                const questionText = `${n1} - (${n2})`;
-                const answer = n1 - n2;
-                questions.subtractNegative.push({
-                    id: `q-sub-${i}`,
+                let questionText = '';
+                let answer = 0;
+                
+                // توليد 5 أنواع مختلفة من التمارين
+                const type = i % 5;
+                
+                if (type === 0) {
+                    // نوع 1: a + b - c (3 أعداد)
+                    const a = getRandomInt(-50, 50);
+                    const b = getRandomInt(-50, 50);
+                    const c = getRandomInt(-50, 50);
+                    questionText = `${formatNumber(a)} + ${formatNumber(b, true)} - ${formatNumber(c, true)}`;
+                    answer = a + b - c;
+                } else if (type === 1) {
+                    // نوع 2: a - (b + c) (مع أقواس)
+                    const a = getRandomInt(-50, 50);
+                    const b = getRandomInt(-50, 50);
+                    const c = getRandomInt(-50, 50);
+                    // استخدام أقواس مربعة للأعداد السالبة الداخلية
+                    const bFormatted = b < 0 ? formatNumber(b, false, 'square') : formatNumber(b);
+                    const cFormatted = c < 0 ? formatNumber(c, false, 'square') : (c > 0 ? formatNumber(c, true, 'square') : formatNumber(c, true));
+                    questionText = `${formatNumber(a)} - (${bFormatted} + ${cFormatted})`;
+                    answer = a - (b + c);
+                } else if (type === 2) {
+                    // نوع 3: (a + b) - (c - d) (أقواس متعددة)
+                    const a = getRandomInt(-40, 40);
+                    const b = getRandomInt(-40, 40);
+                    const c = getRandomInt(-40, 40);
+                    const d = getRandomInt(-40, 40);
+                    // استخدام أقواس مربعة للأعداد السالبة داخل الأقواس الدائرية
+                    const aFormatted = formatNumber(a);
+                    const bFormatted = b < 0 ? formatNumber(b, false, 'square') : formatNumber(b, true, 'square');
+                    const cFormatted = formatNumber(c);
+                    const dFormatted = d < 0 ? formatNumber(d, false, 'square') : formatNumber(d, true, 'square');
+                    questionText = `(${aFormatted} + ${bFormatted}) - (${cFormatted} - ${dFormatted})`;
+                    answer = (a + b) - (c - d);
+                } else if (type === 3) {
+                    // نوع 4: a + b - c + d (4 أعداد)
+                    const a = getRandomInt(-30, 30);
+                    const b = getRandomInt(-30, 30);
+                    const c = getRandomInt(-30, 30);
+                    const d = getRandomInt(-30, 30);
+                    questionText = `${formatNumber(a)} + ${formatNumber(b, true)} - ${formatNumber(c, true)} + ${formatNumber(d, true)}`;
+                    answer = a + b - c + d;
+                } else {
+                    // نوع 5: a - (b - c) + d (أقواس داخلية متداخلة)
+                    const a = getRandomInt(-40, 40);
+                    const b = getRandomInt(-40, 40);
+                    const c = getRandomInt(-40, 40);
+                    const d = getRandomInt(-40, 40);
+                    // استخدام أقواس معقوفة للعدد الثاني وأقواس مربعة للعدد الثالث
+                    const aFormatted = formatNumber(a);
+                    const bFormatted = b < 0 ? formatNumber(b, false, 'curly') : formatNumber(b, false, 'curly');
+                    const cFormatted = c < 0 ? formatNumber(c, false, 'square') : formatNumber(c, true, 'square');
+                    const dFormatted = formatNumber(d, true);
+                    questionText = `${aFormatted} - (${bFormatted} - ${cFormatted}) + ${dFormatted}`;
+                    answer = a - (b - c) + d;
+                }
+                
+                questions.mixed.push({
+                    id: `q-mixed-${i}`,
                     question: questionText,
                     answer: answer
                 });
@@ -408,13 +749,25 @@
         function createQuestionHTML(q, index) {
             // استخدام اللغة الحالية لإنشاء نص الحل
             const solutionText = translations[currentLang].solutionText;
+            const checkText = translations[currentLang].checkBtn || 'تحقق';
             return `
-                <div class="question-item p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200">
-                    <label for="${q.id}" class="text-base md:text-lg font-semibold text-gray-700 block mb-2">
-                        ${index + 1}. ${q.question} =
-                    </label>
-                    <input type="number" id="${q.id}" data-answer="${q.answer}"
-                           class="question-input w-full p-2 rounded-md border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                <div class="question-item p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 transition-all duration-300">
+                    <div class="flex items-start gap-3 mb-2">
+                        <span class="flex-shrink-0 w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-sm">${index + 1}</span>
+                        <label for="${q.id}" class="text-base md:text-lg font-semibold text-gray-700 flex-1 pt-1">
+                            ${q.question} =
+                        </label>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="number" id="${q.id}" data-answer="${q.answer}"
+                               class="question-input flex-1 p-2 rounded-md border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                               onkeypress="if(event.key === 'Enter') checkSingleAnswer('${q.id}')">
+                        <button onclick="checkSingleAnswer('${q.id}')" 
+                                class="check-btn px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-medium text-sm transition-all duration-200 whitespace-nowrap">
+                            ${checkText}
+                        </button>
+                    </div>
+                    <div id="feedback-${q.id}" class="feedback-message mt-2 hidden"></div>
                     <span id="solution-${q.id}" class="solution-span mt-2">
                         ${solutionText} ${q.answer}
                     </span>
@@ -435,17 +788,15 @@
         }
         
         function initializeQuiz() {
-            generateAddNegative();
-            generateSubtractNegative();
+            generateMixedOperations();
             generateMultiply();
             generateDivide();
             
-            renderQuestions('addNegative');
-            renderQuestions('subtractNegative');
+            renderQuestions('mixed');
             renderQuestions('multiply');
             renderQuestions('divide');
             
-            switchSection('addNegative'); // عرض القسم الأول
+            switchSection('mixed'); // عرض القسم الأول
         }
 
         // --- وظائف التفاعل والأحداث ---
@@ -472,6 +823,35 @@
             // مسح النتيجة عند التبديل
             document.getElementById('result-container').textContent = '';
             clearAllFeedback();
+        }
+
+        // تحديث شريط التقدم
+        function updateProgress() {
+            const currentQuestions = questions[currentSection];
+            let answeredCount = 0;
+            
+            currentQuestions.forEach(q => {
+                const input = document.getElementById(q.id);
+                if (input && input.value.trim() !== '') {
+                    answeredCount++;
+                }
+            });
+            
+            const percentage = Math.round((answeredCount / currentQuestions.length) * 100);
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const progressPercentage = document.getElementById('progress-percentage');
+            const progressContainer = document.getElementById('progress-container');
+            
+            if (answeredCount > 0) {
+                progressContainer.classList.remove('hidden');
+                progressBar.style.width = percentage + '%';
+                const t = translations[currentLang];
+                progressText.textContent = `${answeredCount}/${currentQuestions.length} ${t.progressText}`;
+                progressPercentage.textContent = percentage + '%';
+            } else {
+                progressContainer.classList.add('hidden');
+            }
         }
 
         function checkAnswers() {
@@ -503,10 +883,41 @@
                 }
             });
 
-            // عرض النتيجة باللغة الحالية
+            // عرض النتيجة باللغة الحالية مع رسالة تحفيزية
             const resultContainer = document.getElementById('result-container');
-            const resultText = translations[currentLang].resultText;
-            resultContainer.textContent = `${resultText} ${correctCount} / ${NUM_QUESTIONS}`;
+            const resultScore = document.getElementById('result-score');
+            const resultMessage = document.getElementById('result-message');
+            const resultIcon = document.getElementById('result-icon');
+            const t = translations[currentLang];
+            
+            resultContainer.classList.remove('hidden');
+            resultScore.textContent = `${t.resultText} ${correctCount}/${NUM_QUESTIONS}`;
+            
+            const percentage = (correctCount / NUM_QUESTIONS) * 100;
+            let message = '';
+            let iconColor = '';
+            
+            if (percentage === 100) {
+                message = t.excellentMsg;
+                iconColor = 'text-green-600';
+                // إضافة تأثير احتفالي
+                confetti();
+            } else if (percentage >= 80) {
+                message = t.greatMsg;
+                iconColor = 'text-blue-600';
+            } else if (percentage >= 60) {
+                message = t.goodMsg;
+                iconColor = 'text-yellow-600';
+            } else {
+                message = t.needPracticeMsg;
+                iconColor = 'text-orange-600';
+            }
+            
+            resultMessage.textContent = message;
+            resultIcon.className = `w-10 h-10 ${iconColor}`;
+            
+            // إظهار زر عرض الحلول
+            document.getElementById('show-solutions-btn').classList.remove('hidden');
             
             if (correctCount === NUM_QUESTIONS) {
                 resultContainer.style.color = '#10b981'; // أخضر
@@ -517,17 +928,83 @@
             }
         }
 
+        // تأثير احتفالي بسيط
+        function confetti() {
+            // يمكن إضافة مكتبة confetti لاحقاً
+            console.log('🎉 Perfect Score!');
+        }
+
+        // إظهار/إخفاء الحلول
+        function toggleSolutions() {
+            const solutionSpans = document.querySelectorAll(`#${currentSection}-container .solution-span`);
+            solutionSpans.forEach(span => {
+                if (span.classList.contains('visible')) {
+                    span.classList.remove('visible');
+                } else {
+                    span.classList.add('visible');
+                }
+            });
+        }
+
+        // دالة التحقق من إجابة واحدة
+        function checkSingleAnswer(questionId) {
+            const input = document.getElementById(questionId);
+            const feedbackDiv = document.getElementById(`feedback-${questionId}`);
+            const questionItem = input.closest('.question-item');
+            
+            if (!input || !feedbackDiv) return;
+            
+            const userAnswer = input.value.trim();
+            const correctAnswer = parseInt(input.getAttribute('data-answer'), 10);
+            const t = translations[currentLang];
+            
+            // مسح التأثيرات السابقة
+            input.classList.remove('correct', 'incorrect');
+            feedbackDiv.classList.remove('hidden');
+            questionItem.classList.remove('correct-glow', 'incorrect-shake');
+            
+            if (userAnswer === '') {
+                feedbackDiv.innerHTML = `<span class="text-amber-600 font-medium">⚠ الرجاء إدخال إجابة</span>`;
+                feedbackDiv.className = 'feedback-message mt-2 p-2 bg-amber-50 rounded-md border border-amber-200 text-sm';
+                return;
+            }
+            
+            if (parseInt(userAnswer, 10) === correctAnswer) {
+                // إجابة صحيحة
+                input.classList.add('correct');
+                questionItem.classList.add('correct-glow');
+                feedbackDiv.innerHTML = `<span class="text-green-700 font-semibold">${t.correctMsg}</span>`;
+                feedbackDiv.className = 'feedback-message mt-2 p-2 bg-green-100 rounded-md border border-green-300 text-sm animate-bounce-in';
+                
+                // تحديث شريط التقدم
+                updateProgress();
+            } else {
+                // إجابة خاطئة
+                input.classList.add('incorrect');
+                questionItem.classList.add('incorrect-shake');
+                feedbackDiv.innerHTML = `<span class="text-red-700 font-semibold">${t.incorrectMsg} <strong>${correctAnswer}</strong></span>`;
+                feedbackDiv.className = 'feedback-message mt-2 p-2 bg-red-100 rounded-md border border-red-300 text-sm animate-bounce-in';
+                
+                // إزالة تأثير الاهتزاز بعد قليل
+                setTimeout(() => {
+                    questionItem.classList.remove('incorrect-shake');
+                }, 600);
+            }
+        }
+
         function resetQuiz() {
             const previouslyActiveSection = currentSection;
             
-            // مسح النتيجة
-            document.getElementById('result-container').textContent = '';
+            // مسح النتيجة وإخفاء شريط التقدم
+            document.getElementById('result-container').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('show-solutions-btn').classList.add('hidden');
             
             // إعادة توليد وعرض الأسئلة
             initializeQuiz();
             
             // العودة للقسم الذي كان عليه المستخدم
-            if (previouslyActiveSection !== 'addNegative') {
+            if (previouslyActiveSection !== 'mixed') {
                 switchSection(previouslyActiveSection);
             }
             
@@ -541,6 +1018,12 @@
             });
             document.querySelectorAll('.solution-span').forEach(span => {
                 span.classList.remove('visible', 'correct-solution', 'incorrect-solution');
+            });
+            document.querySelectorAll('.feedback-message').forEach(feedback => {
+                feedback.classList.add('hidden');
+            });
+            document.querySelectorAll('.question-item').forEach(item => {
+                item.classList.remove('correct-glow', 'incorrect-shake');
             });
         }
 
@@ -560,6 +1043,14 @@
             // ربط أزرار التحكم
             document.getElementById('check-answers-btn').addEventListener('click', checkAnswers);
             document.getElementById('reset-quiz-btn').addEventListener('click', resetQuiz);
+            document.getElementById('show-solutions-btn').addEventListener('click', toggleSolutions);
+            
+            // تحديث شريط التقدم عند الكتابة
+            document.addEventListener('input', (e) => {
+                if (e.target.classList.contains('question-input')) {
+                    updateProgress();
+                }
+            });
         });
 
     </script>
